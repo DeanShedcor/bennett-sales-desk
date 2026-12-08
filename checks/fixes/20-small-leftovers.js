@@ -31,7 +31,7 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
     await p.close(); }
 
   // ---------- 4: the "More" tab on a phone ----------
-  const MORE = { office: ['office', [['of-settings', 'Settings'], ['of-bills', 'Company bills']], 'of-pay'], logi: ['logi', [['lg-fleet', 'Trailers'], ['lg-service', 'Service jobs']], 'lg-loads'] };
+  const MORE = { office: ['office', [['of-settings', 'Settings'], ['of-reports', 'Reports'], ['of-bills', 'Company bills']], 'of-pay'], logi: ['logi', [['lg-fleet', 'Trailers'], ['lg-service', 'Service jobs']], 'lg-loads'] };
   for (const [tag, opt] of [['Phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }], ['Small tablet', { viewport: { width: 820, height: 1000 }, deviceScaleFactor: 1 }]]) {
     const p = await open(opt);
     for (const [side, [home, list, other]] of Object.entries(MORE)) {

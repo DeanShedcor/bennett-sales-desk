@@ -1,7 +1,8 @@
-/* V2: new things ShedSuite has that this app did not. Loaded last. It adds a "V2" button to the home
-   page, a V2 page with one card per item, and the first four screens: customer emails, sales tax
-   report, sales report and dealer commission report. Nothing here sends email or files tax.
-   Every item is a feature the product still has to accept. */
+/* Reports and customer emails that ShedSuite has and this app did not. Loaded late. It adds the Office
+   "Reports" page (sales report, sales tax report, dealer commission report, and the monthly report per
+   dealer from v2-more.js) and the "Customer emails" page under Office, Settings.
+   Nothing here sends email or files tax. Every item is a feature the product still has to accept.
+   (The file keeps its first name, v2.js. There is no separate "V2" area any more.) */
 const V2 = {
   mail: { on: { made: true, approved: true, scheduled: true, delivered: true }, replyTo: 'office@example.com', off: {}, log: [], seen: {} },
   tax: { month: '', noUsed: false, rates: { SC: 7, GA: 7, NC: 6.75 }, rule: {}, used: { 'GRV-0020': true } },
@@ -9,17 +10,6 @@ const V2 = {
   comm: { month: '', rate: 10 },
   csv: ''
 };
-const V2_ITEMS = [
-  ['of-v2-email', 'Customer emails', 'See the four emails a customer gets and turn each one on or off.'],
-  ['of-v2-tax', 'Sales tax report', 'Tax collected in each state for a month, ready to hand to the bookkeeper.'],
-  ['of-v2-sales', 'Sales report', 'Every order with its dates, type and totals, with filters and an export.'],
-  ['of-v2-comm', 'Dealer commission report', 'What each lot sold in a month and the commission it earned.'],
-  [null, 'Promo codes', 'A code the customer gives for money off.'],
-  [null, 'Labels on orders', 'Colored tags to sort and find orders.'],
-  [null, 'Monthly sales report per dealer', 'One page per dealer each month.'],
-  [null, 'Repair request form for the website', 'Customers ask for a repair from the website.'],
-  [null, 'Extra sign-in safety', 'A second step when signing in. This belongs to Jordan’s system.']
-];
 const V2_MAIL = {
   made: ['Order made', 'We got your order', (o) => `Thank you for your order. We have order ${o.id} for your ${o.what}. Our office will look it over and let you know when it is approved.`],
   approved: ['Order approved', 'Your order is approved', (o) => `Good news. Order ${o.id} is approved. We will email you again when your delivery day is set.`],
@@ -28,9 +18,10 @@ const V2_MAIL = {
 };
 const V2_STATE = { SC: 'South Carolina', GA: 'Georgia', NC: 'North Carolina' };
 
-const v2Tag = '<span class="v2-tag">V2</span>';
-const v2Back = () => `<p class="v2-back"><button type="button" class="v2-link" onclick="go('of-v2')">← Back to V2</button></p>`;
-const v2Head = (title, lede) => v2Back() + head('V2 · New', `${title} ${v2Tag}`, lede);
+const v2Tag = '';
+/* Report screens are drawn inside the Reports page, so they get a small title. The others get a full page head and a way back. */
+const v2Head = (title, lede, back = ['of-settings', 'Settings'], eyebrow = 'Office · settings') => (V2.inReports ? `<h2 class="v2-title">${title}</h2><p class="v2-lede">${lede}</p>`
+  : `<button class="link backlink" onclick="go('${back[0]}')">${icon('back', 18)} ${back[1]}</button>${head(eyebrow, title + '.', lede)}`);
 const v2Day = (d) => (d ? d.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }) : '');
 const v2Ym = (d) => (d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` : '');
 const v2MonthName = (ym) => new Date(ym + '-15T12:00:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
@@ -75,14 +66,15 @@ function v2Export(name, heads, rows) {
   }
 }
 
-/* ---------- V2 page ---------- */
-function v2Hub() {
-  return `<p class="v2-back"><button type="button" class="v2-link" onclick="go('home')">← Back to home</button></p>
-    ${head('V2', `V2: new things ${v2Tag}`, 'These are new things ShedSuite has that this app did not have. The ones marked New are ready to try. The rest are coming next.')}
-    <div class="v2-cards">${V2_ITEMS.map(([page, name, line]) => page
-      ? `<button type="button" class="v2-card" onclick="go('${page}')"><span class="pill v2-green">New</span><strong>${name}</strong><span>${line}</span></button>`
-      : `<div class="v2-card v2-soon" aria-disabled="true"><span class="pill ghost">Coming next</span><strong>${name}</strong><span>${line}</span></div>`).join('')}</div>
-    ${opsNotes([], ['Every item on this page is a feature the product still has to accept. They come from the list of things ShedSuite has that this app was missing.', 'The home page button is added by v2.js, which wraps render().'])}`;
+/* ---------- Office, Reports: one page, four reports ---------- */
+const V2_REPORTS = [['sales', 'Sales report', () => v2Sales()], ['tax', 'Sales tax', () => v2Tax()], ['comm', 'Dealer commission', () => v2Comm()], ['dealer', 'Monthly, per dealer', () => v2DealerPage()]];
+function v2Reports() {
+  const tab = V2_REPORTS.find((x) => x[0] === V2.tab) || V2_REPORTS[0];
+  let body = '';
+  V2.inReports = true;
+  try { body = tab[2](); } finally { V2.inReports = false; }
+  return `${head('Office · all ' + LOTS.length + ' lots', 'Reports.', 'Sales, sales tax and what each dealer sold. Made from the orders in Office.')}
+    <div class="chiprow ops-tabs" id="v2-rep-tabs">${V2_REPORTS.map(([k, n]) => `<button type="button" class="chipbtn${tab[0] === k ? ' on' : ''}" onclick="V2.tab='${k}';render()">${n}</button>`).join('')}</div>${body}`;
 }
 
 /* ---------- Customer emails ---------- */
@@ -124,7 +116,7 @@ function v2Email() {
     <section class="card"><h2>Sent emails</h2><p class="v2-hint">This list fills as a sale is submitted, approved, given a delivery day and delivered. To turn emails off for one customer, open their order in Office.</p>
       ${v2Table(['When', 'Order', 'Customer', 'Email', 'Result'], m.log.map((e) => [new Date(e.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }), esc(e.id), esc(e.customer), esc(V2_MAIL[e.kind][0]), e.why ? `<span class="pill amber">Not sent</span> ${esc(e.why)}` : `<span class="pill v2-green">Would be sent</span> to ${esc(e.to)}`]))}</section>
     ${opsNotes([['The four moments', 'Turbo Assist has the wording for these in ops_customer_tell, but nothing is sent.']],
-      ['A feature the product still has to accept: sending these emails, the company switches, the switch per customer and the reply address.', 'The log is filled by v2.js wrapping submitSale(), ofApprove(), lgSchedule(), sfSign() and lgDropDone().', 'The switch on an order is drawn by v2.js after render() on the Office order screen.'])}`;
+      ['Only here so far: sending these emails, the company switches, the switch per customer and the reply address.', 'The log is filled by v2.js wrapping submitSale(), ofApprove(), lgSchedule(), sfSign() and lgDropDone().', 'The switch on an order is drawn by v2.js after render() on the Office order screen.'])}`;
 }
 
 /* ---------- Sales tax report ---------- */
@@ -152,7 +144,7 @@ function v2Tax() {
       <p class="v2-hint">If the office typed a tax percent on an order, or marked it tax exempt, that is used for that order. Cancelled orders are left out. One sample order (GRV-0020) is marked as a used building so the switch has something to show.</p></section>
     <section class="card"><h2>Delivered to another state</h2><p class="v2-hint">When a building goes to a home in one state, pick which state’s tax applies.</p>
       <div class="v2-rules">${states.map((st) => `<label class="field">Delivered to ${V2_STATE[st]}<select data-rule="${st}" onchange="V2.tax.rule.${st}=this.value;render()">${states.map((x) => `<option value="${x}" ${(t.rule[st] || st) === x ? 'selected' : ''}>Use ${V2_STATE[x]} tax (${t.rates[x]}%)</option>`).join('')}</select></label>`).join('')}</div></section>
-    ${opsNotes([], ['A feature the product still has to accept: this report, the used-building switch and the other-state rules. Turbo Assist has no record of it.', 'The numbers come from ofTotals() on the sample orders, and from the tax percent or tax exempt mark the office sets on an order (toSetTax, office.taxExempt). The rates (SC 7%, GA 7%, NC 6.75%) are made up for the preview.'])}`;
+    ${opsNotes([], ['Only here so far: this report, the used-building switch and the other-state rules. Turbo Assist has no record of it.', 'The numbers come from ofTotals() on the sample orders, and from the tax percent or tax exempt mark the office sets on an order (toSetTax, office.taxExempt). The rates (SC 7%, GA 7%, NC 6.75%) are made up for the preview.'])}`;
 }
 
 /* ---------- Sales report ---------- */
@@ -184,7 +176,7 @@ function v2Sales() {
     <section class="card">${v2Table(['Order', 'Customer', 'Status', 'Ordered', 'Approved', 'Delivered', 'Cancelled', 'Type', 'Payment way', 'Lot', 'Before tax', 'With tax'],
       data.map((r) => [esc(r.id), esc(r.customer), OF_STAGE_NAME[r.stage], v2Day(r.ordered), v2Day(r.approved), v2Day(r.delivered), v2Day(r.cancelled), `${esc(r.type)}<br><small>${r.path}</small>`, esc(r.pay), esc(r.lot), v2Money(r.sub), v2Money(r.total)]))}
       <p class="v2-hint">“With tax” uses the sample tax rates from the sales tax report.</p></section>
-    ${opsNotes([], ['A feature the product still has to accept: this report, its filters and its export. Turbo Assist has no record of it.', 'Rows come from S.sales through ofTotals(), ofStage() and saleLot().'])}`;
+    ${opsNotes([], ['Only here so far: this report, its filters and its export. Turbo Assist has no record of it.', 'Rows come from S.sales through ofTotals(), ofStage() and saleLot().'])}`;
 }
 
 /* ---------- Dealer commission report ---------- */
@@ -224,23 +216,23 @@ function v2Comm() {
     <section class="card"><h2>${v2MonthName(V2.comm.month)}</h2>
       ${v2Table(['Lot (dealer)', 'Sales', 'Sales total', `Commission at ${V2.comm.rate}%`, ''], data.map((b) => [esc(b.lot), b.count, v2Money(b.total), v2Money(b.pay), `<button type="button" class="secondary small" onclick="v2Print('${b.lotId}')">Print sheet</button>`]), data.length ? ['Total', data.reduce((n, b) => n + b.count, 0), v2Money(sum('total')), v2Money(sum('pay')), ''] : null)}
       <p class="v2-hint">Sales total is before tax. Cancelled orders are left out.</p></section>
-    ${opsNotes([], ['A feature the product still has to accept: this report, the commission rate and the printed sheets. Turbo Assist has no record of it.', 'The 10% rate is a sample. The real rate has to be set by the company.'])}`;
+    ${opsNotes([], ['Only here so far: this report, the commission rate and the printed sheets. Turbo Assist has no record of it.', 'The 10% rate is a sample. The real rate has to be set by the company.'])}`;
 }
 
 /* ---------- Wiring ---------- */
-Object.assign(OPS_SCREENS, { 'of-v2': v2Hub, 'of-v2-email': v2Email, 'of-v2-tax': v2Tax, 'of-v2-sales': v2Sales, 'of-v2-comm': v2Comm });
+Object.assign(OPS_SCREENS, { 'of-reports': v2Reports, 'of-set-email': v2Email });
+V2.tab = 'sales';
 V2.tax.month = V2.comm.month = v2Ym(new Date());
+const V2_SET_PAGES = { 'of-set-email': 'Customer emails', 'of-set-promo': 'Promo codes', 'of-set-labels': 'Labels' };
 {
   const baseDetail = opsDetail;
   opsDetail = function (page) {
-    if (page === 'of-v2') return ['home', 'Home', 'V2'];
-    const item = V2_ITEMS.find((x) => x[0] === page);
-    return item ? ['of-v2', 'V2', item[1]] : baseDetail(page);
+    return V2_SET_PAGES[page] ? ['of-settings', 'Settings', V2_SET_PAGES[page]] : baseDetail(page);
   };
-  /* The V2 page opens from the sales home, so it sits with Sales for access. The four screens sit with Office. */
+  /* Reports and these settings pages follow the same rule as Office settings: whoever may open Settings may open them. */
   const baseSection = adSection;
   adSection = function (page = S.page) {
-    return page === 'of-v2' ? 'sales' : baseSection(page);
+    return page === 'of-reports' || V2_SET_PAGES[page] ? 'settings' : baseSection(page);
   };
   for (const name of ['submitSale', 'ofApprove', 'lgSchedule', 'sfSign', 'lgDropDone']) {
     if (typeof window[name] !== 'function') continue;
@@ -255,15 +247,11 @@ V2.tax.month = V2.comm.month = v2Ym(new Date());
   const baseRender = render;
   render = function () {
     const out = baseRender.apply(this, arguments);
-    if (S.page === 'home') {
-      const row = document.querySelector('.home-actions');
-      if (row && !row.querySelector('.v2-home')) row.insertAdjacentHTML('beforeend', `<button type="button" class="ghostbtn big v2-home" onclick="go('of-v2')">${v2Tag} New things to try</button>`);
-    }
-    if (S.page === 'of-order' && typeof OF === 'object' && OF.id && !document.getElementById('v2-order-mail')) {
+    if (S.page === 'of-order' && typeof OF === 'object' && OF.id && !document.querySelector('#app .ad-locked') && !document.getElementById('v2-order-mail')) {
       const on = !V2.mail.off[OF.id];
-      document.getElementById('app')?.insertAdjacentHTML('beforeend', `<section class="card v2-order" id="v2-order-mail"><h2>Emails to this customer ${v2Tag}</h2>
+      document.getElementById('app')?.insertAdjacentHTML('beforeend', `<section class="card v2-order" id="v2-order-mail"><h2>Emails to this customer</h2>
         <label class="v2-switch"><input type="checkbox" ${on ? 'checked' : ''} onchange="v2MailFor('${OF.id}',this.checked)"> ${on ? 'On. This customer gets the order emails.' : 'Off. This customer gets no order emails.'}</label>
-        <p class="v2-hint">This preview does not send real email. <button type="button" class="v2-link" onclick="go('of-v2-email')">See the emails</button></p></section>`);
+        <p class="v2-hint">This preview does not send real email. <button type="button" class="v2-link" onclick="go('of-set-email')">See the emails</button></p></section>`);
     }
     return out;
   };

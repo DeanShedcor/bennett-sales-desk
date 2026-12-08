@@ -1,0 +1,42 @@
+/* V2, second batch: promo codes, labels, the dealer month report and the website repair form. */
+.v2-code { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.04em; }
+.v2-acts { display: inline-flex; gap: 6px; }
+.v2-lotpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 10px; max-height: 170px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin: 0 0 12px; }
+.v2-lotpick label { display: flex; gap: 6px; align-items: center; min-height: 32px; font-size: 14px; }
+.v2-promo { border: 1.5px dashed var(--amber); border-radius: 10px; padding: 10px 12px; margin: 0 0 14px; }
+.v2-promo legend { font-weight: 800; padding: 0 6px; }
+.v2-promo-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.v2-promo-row input { flex: 1 1 160px; min-height: 44px; text-transform: uppercase; }
+.v2-promo-yes { color: #17603a; font-weight: 600; margin: 6px 0; }
+.v2-promo-no { color: #8f1d14; font-weight: 700; margin: 8px 0 0; font-size: 14px; }
+.v2-labels { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; }
+.v2-label { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; background: #e8ecef; color: #2c3741; }
+.v2c-red { background: #fde2e0; color: #8f1d14; }
+.v2c-amber { background: #fdefc6; color: #6b4a00; }
+.v2c-green { background: #dff3e4; color: #17603a; }
+.v2c-blue { background: #dde9fa; color: #1d4f91; }
+.v2c-purple { background: #ece2fa; color: #55318f; }
+.pr-card .v2-labels { display: flex; margin-top: 6px; }
+.v2-table select { min-height: 36px; font: inherit; }
+.v2-picklist { display: grid; gap: 4px; margin-bottom: 12px; }
+.v2-webform { --v2-form: #1f5f3f; border: 1px solid var(--line); border-top: 6px solid var(--v2-form); border-radius: 10px; padding: 14px; background: #fff; color: #20262c; display: grid; gap: 10px; }
+.v2-webform h3 { margin: 0; }
+.v2-webform label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+.v2-webform input, .v2-webform textarea { font: inherit; padding: 9px 10px; border: 1px solid #b9c2ca; border-radius: 8px; min-height: 44px; background: #fff; color: #20262c; width: 100%; box-sizing: border-box; }
+.v2-websend { background: var(--v2-form); color: #fff; border: 0; border-radius: 8px; font: inherit; font-weight: 800; min-height: 46px; cursor: pointer; }
+.v2-swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+.v2-swatch { width: 44px; height: 44px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--line-strong); cursor: pointer; }
+.v2-swatch.on { box-shadow: 0 0 0 3px var(--ink); }
+.v2-codebox { width: 100%; box-sizing: border-box; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--ink); margin-bottom: 10px; resize: none; }
+#v2-repair-wait h2 small { font-weight: 700; color: #51606e; }
+@media (max-width: 700px) { .v2-acts { flex-direction: column; } }
+.v2-title { margin: 6px 0 2px; font-size: 22px; }
+.v2-lede { margin: 0 0 14px; color: #51606e; }
+#v2-rep-tabs { margin-bottom: 14px; }
+#v2-set-more .sx-morerow { grid-template-columns: minmax(0, 1fr) auto; cursor: pointer; }
+/* Office has seven screens in the top bar now (Reports is new). On a tablet turned sideways they sit a little closer, the same way Logistics does. */
+@media (min-width: 981px) and (max-width: 1100px) {
+  [data-side="office"] .topnav { gap: 0; }
+  [data-side="office"] .topnav button { padding: 8px 6px; font-size: 13px; }
+  [data-side="office"] .topbar-in { gap: 8px; }
+}

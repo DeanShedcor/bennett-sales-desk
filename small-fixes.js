@@ -2,7 +2,7 @@
 
    1. On a phone the bar at the bottom holds six buttons, and Office and Logistics each have seven
       screens. The last button is now "More". It opens a short list with the two screens that did not
-      fit: Office has Settings and Company bills, Logistics has Trailers and Service jobs.
+      fit: Office has Settings, Reports and Company bills, Logistics has Trailers and Service jobs.
       The screens themselves are unchanged (OPS_SCREENS['of-bills'], OPS_SCREENS['lg-service']).
    2. Firefly's "Today" list: closing it no longer marks the news read. Pressing one piece of news
       marks that one read (ahReadNotice) and opens it (ahNoticeGo), the same as the bell.
@@ -12,7 +12,7 @@
 {
   ICONS.more = '<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.500" cy="12" r="1.4"/>';
   const MORE = {
-    office: [['of-settings', 'Settings', 'sliders', 'How the office works: tax, terms, people and prices.'], ['of-bills', 'Company bills', 'cash', 'Power, water, leases and loans the company pays.']],
+    office: [['of-settings', 'Settings', 'sliders', 'How the office works: tax, terms, people and prices.'], ['of-reports', 'Reports', 'orders', 'Sales, sales tax and what each dealer sold.'], ['of-bills', 'Company bills', 'cash', 'Power, water, leases and loans the company pays.']],
     logi: [['lg-fleet', 'Trailers', 'trailer', 'Each trailer and what it can carry.'], ['lg-service', 'Service jobs', 'build', 'Repairs and visits after a building is built.']],
   };
   const bar = document.querySelector('.tabbar');

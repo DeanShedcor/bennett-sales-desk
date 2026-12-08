@@ -1,4 +1,4 @@
-// V2: the home page button, the V2 page, and its first four screens (emails, sales tax, sales, commission).
+// Office Reports (sales, sales tax, commission) and Customer emails under Settings. There is no V2 button or V2 page any more.
 // node 31-v2.js <url> [pic]
 const { chromium } = require('playwright');
 const L = process.argv[2] || 'http://localhost:8765/', PIC = process.argv[3];
@@ -21,32 +21,39 @@ const near = (a, b) => Math.abs(a - b) < 0.011;
   const shot = async (p, name) => { if (PIC) { await p.waitForTimeout(250); await p.screenshot({ path: `${PIC}-${name}.png`, fullPage: true }); } };
   const p = await open(false);
 
-  /* A. home button and the V2 page */
+  /* A. no V2 area any more: the screens live in Office, under Reports and Settings */
   await p.evaluate(() => go('home'));
-  const btn = p.locator('.home-actions .v2-home');
-  ok('home page has one V2 button', await btn.count() === 1 && /V2/.test(await btn.innerText()));
+  const home = await p.evaluate(() => ({ btn: document.querySelectorAll('.v2-home').length, text: document.querySelector('.home-actions')?.innerText || '', tags: document.querySelectorAll('.v2-tag').length }));
+  ok('home page has no V2 button', home.btn === 0 && !/V2|New things to try/.test(home.text) && home.tags === 0, home);
   await shot(p, 'home');
-  await btn.click();
-  ok('the button opens the V2 page', await p.evaluate(() => S.page) === 'of-v2');
-  const hub = await p.evaluate(() => ({ lede: document.querySelector('.pagehead .lede')?.textContent || '', made: [...document.querySelectorAll('button.v2-card')].map((c) => c.innerText), soon: [...document.querySelectorAll('.v2-soon')].map((c) => c.innerText), soonBtn: document.querySelectorAll('.v2-soon button, button.v2-soon').length, hash: location.hash }));
-  ok('V2 page says what these are', /new things ShedSuite has that this app did not/.test(hub.lede), hub.lede);
-  ok('four cards are New and can be clicked', hub.made.length === 4 && hub.made.every((t) => /^New/.test(t)), hub.made);
-  ok('five cards say Coming next and cannot be clicked', hub.soon.length === 5 && hub.soon.every((t) => /^Coming next/.test(t)) && hub.soonBtn === 0, hub.soon);
-  ok('sign-in safety is marked as Jordan’s system', hub.soon.some((t) => /sign-in safety/.test(t) && /Jordan/.test(t)));
-  ok('V2 page has its own address', /v2/.test(hub.hash), hub.hash);
-  await shot(p, 'hub');
-  for (const [page, title] of [['of-v2-email', 'Customer emails'], ['of-v2-tax', 'Sales tax report'], ['of-v2-sales', 'Sales report'], ['of-v2-comm', 'Dealer commission report']]) {
-    await p.evaluate(() => go('of-v2'));
-    await p.locator('button.v2-card', { hasText: title }).first().click();
-    const r = await p.evaluate(() => ({ page: S.page, h1: document.querySelector('.pagehead h1')?.innerText || '', tag: !!document.querySelector('.pagehead h1 .v2-tag'), notes: /still has to accept/.test(document.querySelector('.ops-notes')?.textContent || '') }));
-    ok(`${title}: opens with a V2 tag in the title`, r.page === page && r.h1.includes(title) && r.tag, r);
-    ok(`${title}: notes say the product still has to accept it`, r.notes);
-    await p.locator('.v2-back button').click();
-    ok(`${title}: has a way back to the V2 page`, await p.evaluate(() => S.page) === 'of-v2');
+  await p.evaluate(() => go('of-v2'));
+  ok('the old V2 address opens home, not a dead page', await p.evaluate(() => S.page === 'home' && document.querySelectorAll('.v2-card, .v2-soon').length === 0 && document.querySelector('#app').innerText.length > 200));
+  ok('Office menu has Reports', await p.evaluate(() => { go('office'); return [...document.querySelectorAll('[data-for="office"][data-nav="of-reports"]')].some((b) => b.offsetParent && /Reports/.test(b.textContent)); }));
+  await p.locator('[data-for="office"][data-nav="of-reports"]:visible').first().click();
+  const reps = await p.evaluate(() => ({ page: S.page, h1: document.querySelector('.pagehead h1')?.innerText || '', tabs: [...document.querySelectorAll('#v2-rep-tabs button')].map((b) => b.innerText.trim()), hash: location.hash, section: adSection('of-reports') }));
+  ok('Reports page opens with four reports', reps.page === 'of-reports' && /Reports/.test(reps.h1) && reps.tabs.length === 4 && /Sales report/.test(reps.tabs[0]) && /tax/.test(reps.tabs[1]) && /commission/i.test(reps.tabs[2]) && /dealer/.test(reps.tabs[3]), reps);
+  ok('Reports has its own address and follows the Settings access rule', /reports/.test(reps.hash) && reps.section === 'settings', reps);
+  await shot(p, 'reports');
+  for (const [tab, title, old] of [['Sales tax', 'Sales tax report', 'of-v2-tax'], ['Sales report', 'Sales report', 'of-v2-sales'], ['Dealer commission', 'Dealer commission report', 'of-v2-comm']]) {
+    await p.evaluate(() => go('of-reports'));
+    await p.locator('#v2-rep-tabs button', { hasText: tab }).first().click();
+    const r = await p.evaluate(() => ({ page: S.page, title: document.querySelector('.v2-title')?.innerText || '', tag: document.querySelectorAll('.v2-tag, .v2-back').length, v2: /\bV2\b/.test(document.querySelector('#app').innerText) }));
+    ok(`${title}: opens as a tab on Reports, with no V2 tag`, r.page === 'of-reports' && r.title.includes(title) && r.tag === 0 && !r.v2, r);
+    await p.evaluate((o) => { go('home'); go(o); }, old);
+    ok(`${title}: the old address opens the same report`, await p.evaluate((t) => S.page === 'of-reports' && (document.querySelector('.v2-title')?.innerText || '').includes(t), title));
   }
+  await p.evaluate(() => go('of-settings'));
+  ok('Office settings links to Customer emails', await p.locator('#v2-set-more [data-set="of-set-email"]').count() === 1);
+  await p.locator('#v2-set-more [data-set="of-set-email"]').click();
+  const em = await p.evaluate(() => ({ page: S.page, h1: document.querySelector('.pagehead h1')?.innerText || '', back: document.querySelector('.backlink')?.innerText || '', section: adSection(), v2: /\bV2\b/.test(document.querySelector('#app').innerText) }));
+  ok('Customer emails opens under Settings, with a way back and no V2 tag', em.page === 'of-set-email' && /Customer emails/.test(em.h1) && /Settings/.test(em.back) && em.section === 'settings' && !em.v2, em);
+  await p.locator('.backlink').click();
+  ok('the way back goes to Settings', await p.evaluate(() => S.page) === 'of-settings');
+  await p.evaluate(() => { go('home'); go('of-v2-email'); });
+  ok('the old emails address opens the new page', await p.evaluate(() => S.page) === 'of-set-email');
 
   /* B. customer emails */
-  await p.evaluate(() => go('of-v2-email'));
+  await p.evaluate(() => go('of-set-email'));
   const mail = await p.evaluate(() => ({ text: document.getElementById('app').innerText, cards: [...document.querySelectorAll('.v2-mail')].map((c) => c.innerText), log: document.querySelectorAll('.v2-table tbody tr').length }));
   ok('says no real email is sent', mail.text.includes('This preview does not send real email. It shows what would be sent.'));
   ok('four emails shown for the sample order', mail.cards.length === 4 && mail.cards.every((t) => /AA-20411/.test(t) && /Morgan/.test(t)), mail.cards.map((t) => t.slice(0, 60)));
@@ -71,14 +78,14 @@ const near = (a, b) => Math.abs(a - b) < 0.011;
     V2.mail.on.scheduled = true; V2.mail.off[s.id] = true;
     v2Scan(true); s.status = 'Delivered'; s.deliveredAt = odToday(); v2Scan(); out.steps.push(kinds().join(','));
     delete V2.mail.off[s.id];
-    out.wrapped = ['submitSale', 'ofApprove', 'lgSchedule', 'sfSign', 'lgDropDone'].filter((n) => /v2Scan/.test(String(window[n]))).length;
+    out.wrapped = ['submitSale', 'ofApprove', 'lgSchedule', 'sfSign', 'lgDropDone'].filter((n) => /v2Scan|baseSubmit/.test(String(window[n]))).length;
     return out;
   });
   ok('all five state changes are wrapped', walk.wrapped === 5, walk);
   ok('approving an order adds “order approved” to the log', walk.steps[0] === `${walk.id}:approved:yes`, walk);
   ok('an email switched off for the company is logged as not sent', walk.steps[1].startsWith(`${walk.id}:scheduled:no`), walk);
   ok('an email switched off for one customer is logged as not sent', walk.steps[2].startsWith(`${walk.id}:delivered:no`), walk);
-  await p.evaluate(() => go('of-v2-email'));
+  await p.evaluate(() => go('of-set-email'));
   const logText = await p.locator('.v2-table').innerText();
   ok('the Sent emails list shows the three rows', (await p.locator('.v2-table tbody tr').count()) === 3 && /Would be sent/.test(logText) && /Not sent/.test(logText), logText);
   await shot(p, 'emails-log');
@@ -86,7 +93,7 @@ const near = (a, b) => Math.abs(a - b) < 0.011;
   ok('the order screen has an on/off switch for this customer’s emails', sw.had && sw.off && sw.n === 1 && /Off\./.test(sw.text), sw);
 
   /* C. sales tax report */
-  await p.evaluate(() => { V2.mail.off = {}; go('of-v2-tax'); });
+  await p.evaluate(() => { V2.mail.off = {}; (V2.tab = 'tax', go('of-reports'), render()); });
   const tax = await p.evaluate(() => {
     const read = () => ({ data: v2TaxData(), rows: [...document.querySelectorAll('.v2-table')][0].querySelectorAll('tbody tr').length, foot: [...document.querySelectorAll('.v2-table tfoot td')].map((x) => x.textContent) });
     const out = { text: document.getElementById('app').innerText, months: document.querySelectorAll('#v2-month option').length, a: read() };
@@ -112,7 +119,7 @@ const near = (a, b) => Math.abs(a - b) < 0.011;
   await shot(p, 'tax');
 
   /* D. sales report */
-  await p.evaluate(() => go('of-v2-sales'));
+  await p.evaluate(() => (V2.tab = 'sales', go('of-reports'), render()));
   const rep = await p.evaluate(() => {
     const read = () => ({ n: v2SalesData().length, rows: document.querySelectorAll('.v2-table tbody tr').length, stats: [...document.querySelectorAll('#v2-stats div')].map((d) => d.innerText.replace(/\n/g, ': ')), ids: v2SalesData().map((r) => r.id) });
     const set = (id, v) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event('change')); };
@@ -140,7 +147,7 @@ const near = (a, b) => Math.abs(a - b) < 0.011;
   await shot(p, 'sales');
 
   /* E. dealer commission report */
-  await p.evaluate(() => go('of-v2-comm'));
+  await p.evaluate(() => (V2.tab = 'comm', go('of-reports'), render()));
   const com = await p.evaluate(() => {
     const out = { text: document.getElementById('app').innerText, a: v2CommData(), rows: document.querySelectorAll('.v2-table tbody tr').length };
     const el = document.getElementById('v2-rate'); el.value = '5'; el.dispatchEvent(new Event('change')); out.b = v2CommData();
@@ -159,16 +166,22 @@ const near = (a, b) => Math.abs(a - b) < 0.011;
   /* phone */
   const m = await open(true);
   await m.evaluate(() => go('home'));
-  ok('phone: V2 button on the home page', await m.locator('.home-actions .v2-home').isVisible());
-  await m.locator('.home-actions .v2-home').click();
+  ok('phone: no V2 button on the home page', (await m.locator('.v2-home').count()) === 0);
   const wide = async () => m.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-  ok('phone: V2 page fits the screen', (await m.evaluate(() => S.page)) === 'of-v2' && (await wide()) <= 1, await wide());
-  await shot(m, 'phone-hub');
-  for (const page of ['of-v2-email', 'of-v2-tax', 'of-v2-sales', 'of-v2-comm']) {
-    await m.evaluate((pg) => go(pg), page);
-    ok(`phone: ${page} fits the screen`, (await wide()) <= 1, await wide());
+  await m.evaluate(() => go('office'));
+  await m.locator('.tabbar [data-more="office"]:visible').click();
+  const more = await m.locator('.modal .sx-morerow strong').allInnerTexts();
+  ok('phone: Office More lists Reports', more.includes('Reports'), more);
+  await m.locator('.modal .sx-morerow:has-text("Reports")').click(); await m.waitForTimeout(300);
+  ok('phone: Reports opens from More and fits the screen', (await m.evaluate(() => S.page)) === 'of-reports' && (await wide()) <= 1, await wide());
+  await shot(m, 'phone-reports');
+  for (const tab of ['sales', 'tax', 'comm']) {
+    await m.evaluate((t) => { V2.tab = t; go('of-reports'); render(); }, tab);
+    ok(`phone: the ${tab} report fits the screen`, (await wide()) <= 1, await wide());
   }
-  await m.evaluate(() => go('of-v2-tax'));
+  await m.evaluate(() => go('of-set-email'));
+  ok('phone: Customer emails fits the screen', (await wide()) <= 1, await wide());
+  await m.evaluate(() => { V2.tab = 'tax'; go('of-reports'); render(); });
   await shot(m, 'phone-tax');
   ok('no page errors', errors.length === 0, errors);
   await browser.close();
