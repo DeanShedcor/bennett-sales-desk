@@ -234,6 +234,9 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
   ok('on a phone the More list has “This month”', await ph.evaluate(() => !!document.getElementById('ppl-more-dash') && document.querySelectorAll('.sx-morerow').length === 4));
   await ph.click('#ppl-more-dash');
   ok('and it opens the dashboard', await ph.evaluate(() => S.page === 'of-dash' && !document.querySelector('.modal')));
+  await ph.evaluate(() => { go('of-settings'); sxMore('office'); });
+  ok('on the Settings page the More list still has “This month”, and it is only in the pop-up', await ph.evaluate(() => document.querySelectorAll('.modal .sx-morerow').length === 4 && document.querySelectorAll('#ppl-more-dash').length === 1 && !!document.querySelector('.modal #ppl-more-dash')));
+  await ph.evaluate(() => closeModal());
 
   ok('no errors on any page', errors.length === 0, errors);
   console.log(`\n${pass} passed, ${fail} failed`);

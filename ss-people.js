@@ -387,7 +387,7 @@ Object.assign(OPS_SCREENS, { 'of-dash': pplDash, 'of-reps': pplRepsPage, 'of-rep
     const baseMore = window.sxMore;
     window.sxMore = function (side) {
       baseMore.apply(this, arguments);
-      if (side === 'office') document.querySelector('.sx-morelist')?.insertAdjacentHTML('beforeend', `<button type="button" class="sx-morerow${S.page === 'of-dash' ? ' on' : ''}" id="ppl-more-dash" onclick="closeModal();openDash(0)">${icon('orders', 24)}<span><strong>This month</strong><small>Leads, sales and customers for the month.</small></span>${icon('arrow', 18)}</button>`);
+      if (side === 'office') document.querySelector('.modal .sx-morelist')?.insertAdjacentHTML('beforeend', `<button type="button" class="sx-morerow${S.page === 'of-dash' ? ' on' : ''}" id="ppl-more-dash" onclick="closeModal();openDash(0)">${icon('orders', 24)}<span><strong>This month</strong><small>Leads, sales and customers for the month.</small></span>${icon('arrow', 18)}</button>`);
     };
   }
   const baseRender = render;

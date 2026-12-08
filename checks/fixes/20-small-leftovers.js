@@ -31,7 +31,7 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
     await p.close(); }
 
   // ---------- 4: the "More" tab on a phone ----------
-  const MORE = { office: ['office', [['of-settings', 'Settings'], ['of-reports', 'Reports'], ['of-bills', 'Company bills']], 'of-pay'], logi: ['logi', [['lg-fleet', 'Trailers'], ['lg-service', 'Service jobs']], 'lg-loads'] };
+  const MORE = { office: ['office', [['of-settings', 'Settings'], ['of-reports', 'Reports'], ['of-bills', 'Company bills'], ['of-dash', 'This month', 'To do']], 'of-pay'], logi: ['logi', [['lg-fleet', 'Trailers'], ['lg-service', 'Service jobs']], 'lg-loads'] };
   for (const [tag, opt] of [['Phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }], ['Small tablet', { viewport: { width: 820, height: 1000 }, deviceScaleFactor: 1 }]]) {
     const p = await open(opt);
     for (const [side, [home, list, other]] of Object.entries(MORE)) {
@@ -41,14 +41,14 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
       const fit = await p.evaluate(() => [...document.querySelectorAll('.tabbar button')].filter((x) => x.offsetParent).every((x) => x.scrollWidth <= x.clientWidth + 1) && document.documentElement.scrollWidth <= document.documentElement.clientWidth);
       ok(`${tag}, ${side}: every tab's word fits and nothing scrolls sideways`, fit);
       ok(`${tag}, ${side}: More is not lit on the first screen`, !(await p.locator('.tabbar [data-more]:visible').getAttribute('class')).includes('active'));
-      for (const [page, name] of list) {
+      for (const [page, name, tab] of list) { // tab: this screen belongs to another bottom button (This month sits under To do)
         await p.locator('.tabbar [data-more]:visible').click(); await p.waitForTimeout(300);
         const rows = await p.locator('.modal .sx-morerow strong').allInnerTexts();
         ok(`${tag}, ${side}: More lists ${list.map((x) => x[1]).join(' and ')}`, rows.join('|') === list.map((x) => x[1]).join('|'), rows.join('|'));
         if (PIC && tag === 'Phone' && side === 'logi' && page === 'lg-service') { await p.waitForTimeout(4300); await p.screenshot({ path: `${PIC}-phone-tabs.png` }); }
         await p.locator(`.modal .sx-morerow:has-text("${name}")`).click(); await p.waitForTimeout(500);
         const at = await p.evaluate(() => ({ page: S.page, modal: !!document.querySelector('.modal'), h1: document.querySelector('#app h1')?.innerText || '', lit: document.querySelector('.tabbar [data-more].active')?.dataset.more || '', cur: document.querySelector('.tabbar [aria-current="page"]')?.innerText.trim() || '', over: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
-        ok(`${tag}, ${side}: pressing ${name} opens that screen, with More lit`, at.page === page && !at.modal && at.h1.length > 3 && at.lit === side && at.cur === 'More' && at.over <= 0, JSON.stringify(at));
+        ok(`${tag}, ${side}: pressing ${name} opens that screen, with ${tab || 'More'} lit`, at.page === page && !at.modal && at.h1.length > 3 && (tab ? at.cur === tab && !at.lit : at.lit === side && at.cur === 'More') && at.over <= 0, JSON.stringify(at));
         if (PIC && tag === 'Phone' && page === 'of-bills') { await p.waitForTimeout(4300); await p.screenshot({ path: `${PIC}-phone-bills.png` }); }
       }
       await p.evaluate((pg) => go(pg), other); await p.waitForTimeout(300);
