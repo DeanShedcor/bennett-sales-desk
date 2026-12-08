@@ -40,3 +40,4 @@
   [data-side="office"] .topnav button { padding: 8px 6px; font-size: 13px; }
   [data-side="office"] .topbar-in { gap: 8px; }
 }
+.pr-card .v2-label { white-space: normal; }
