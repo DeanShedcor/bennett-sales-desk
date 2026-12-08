@@ -12,7 +12,7 @@ const D = process.cwd() + '/';
   const panel = () => p.evaluate(() => [...document.querySelectorAll('.sf-step')].map((e) => (e.querySelector('.od-check.on') ? '[x] ' : '[ ] ') + e.querySelector('strong').textContent + ' — ' + (e.querySelector('small')?.textContent || '').slice(0, 70)).join('\n'));
   const sign = async () => {
     await p.waitForSelector('#sf-pad');
-    const box = await p.locator('#sf-pad').boundingBox();
+    await p.locator('#sf-pad').scrollIntoViewIfNeeded(); const box = await p.locator('#sf-pad').boundingBox();
     await p.mouse.move(box.x + 40, box.y + 100); await p.mouse.down(); await p.mouse.move(box.x + 300, box.y + 60, { steps: 12 }); await p.mouse.up();
     await p.check('#sf-agree'); await p.click('#sf-sign'); await p.waitForTimeout(300);
   };

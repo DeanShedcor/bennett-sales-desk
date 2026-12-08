@@ -9,7 +9,7 @@ const D = process.cwd() + '/';
   await p.goto(url); await p.waitForTimeout(1200); await p.evaluate(() => { if (typeof OP !== 'undefined') OP.setTab = 'all'; if (typeof OG !== 'undefined') { OG.live = true; ofAll().forEach((s) => { if (!ofRto(s) && !s.invoice) ofRec(s).taxExempt = { by: 'check', at: 1 }; }); } });
   const log = (...a) => console.log(...a);
   const toastText = () => p.evaluate(() => document.getElementById('toast').textContent);
-  const sign = async () => { await p.waitForSelector('#sf-pad'); const box = await p.locator('#sf-pad').boundingBox(); await p.mouse.move(box.x + 40, box.y + 100); await p.mouse.down(); await p.mouse.move(box.x + 300, box.y + 60, { steps: 12 }); await p.mouse.up(); await p.check('#sf-agree'); await p.click('#sf-sign'); await p.waitForTimeout(300); };
+  const sign = async () => { await p.waitForSelector('#sf-pad'); await p.locator('#sf-pad').scrollIntoViewIfNeeded(); const box = await p.locator('#sf-pad').boundingBox(); await p.mouse.move(box.x + 40, box.y + 100); await p.mouse.down(); await p.mouse.move(box.x + 300, box.y + 60, { steps: 12 }); await p.mouse.up(); await p.check('#sf-agree'); await p.click('#sf-sign'); await p.waitForTimeout(300); };
   const lchecks = () => p.$$eval('.lg-check', (els) => els.map((e) => e.className.replace('lg-check ', '') + ': ' + e.innerText.replace(/\n+/g, ' ').slice(0, 150)).join('\n'));
 
   // ---- Settings: fuel surcharge drives the desk price

@@ -1,0 +1,51 @@
+/* Repair jobs: count tiles and job details on Service jobs, sign-off sheets and their questions. */
+.srp-tiles { margin: 0 0 16px; }
+.srp-tiles .today { grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0 0 10px; }
+.srp-tile { cursor: pointer; font: inherit; }
+.srp-tile.on { border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.srp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.srp-bar .source { margin: 0; }
+.ops-flag.srp-work { font-weight: 800; }
+.srp-q { padding: 10px 0; border-top: 1px solid var(--line); }
+.srp-q:first-of-type { border-top: 0; }
+.srp-qt { margin: 0 0 8px; }
+.srp-qt small { display: block; color: #51606e; font-size: 13px; margin-top: 2px; }
+.srp-yn { display: flex; gap: 10px; }
+.srp-yn label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--line-strong, #b8c2cc); border-radius: 10px; font-weight: 700; cursor: pointer; background: var(--surface); }
+.srp-yn label:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.srp-yn input { width: 20px; height: 20px; }
+.srp-q input[type=text] { display: block; width: 100%; padding: 10px 12px; border: 1.5px solid var(--line-strong, #b8c2cc); border-radius: 9px; background: var(--surface); color: var(--ink); font: inherit; }
+.srp-happy { margin: 14px 0; padding: 4px 14px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.srp-happy h3 { margin: 10px 0 2px; }
+.srp-answers { margin: 8px 0; padding-left: 22px; }
+.srp-answers li { padding: 6px 0; border-top: 1px solid var(--line); }
+.srp-answers li:first-child { border-top: 0; }
+.srp-answers span { display: block; color: #51606e; font-size: 13.5px; }
+.srp-answers b.no { color: #a02a1c; }
+.srp-signed { margin-top: 10px; }
+.srp-signed img { display: block; max-width: 260px; width: 100%; height: 90px; object-fit: contain; border-bottom: 1.5px solid var(--ink); background: #fff; }
+.srp-signed small { color: #51606e; }
+.srp-qlist { margin: 12px 0 4px; }
+.srp-qrow { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.srp-qrow:first-child { border-top: 0; }
+.srp-num { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 14px; }
+.srp-qrow .grow { min-width: 0; flex: 1; }
+.srp-qrow strong { display: block; }
+.srp-qrow small { display: block; color: #51606e; font-size: 13px; margin-top: 3px; }
+.srp-qrow small .pill { margin-right: 6px; }
+.srp-qacts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; flex: none; }
+.srp-qacts .chipbtn:disabled { opacity: 0.35; }
+.srp-add { margin-top: 8px; }
+#srp-job-card .v2-switch { margin-top: 4px; }
+@media (max-width: 900px) { .srp-tiles .today { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .srp-tile { padding: 12px 14px; gap: 10px; }
+  .srp-tile strong { font-size: 22px; }
+  .srp-bar > button.secondary { flex: 1 1 100%; }
+  .srp-qrow { flex-wrap: wrap; }
+  .srp-qrow .grow { flex: 1 1 calc(100% - 46px); }
+  .srp-qacts { flex: 1 1 100%; justify-content: flex-start; padding-left: 42px; }
+  .srp-yn label { flex: 1; justify-content: center; }
+  .lgx-job .ops-rowacts { flex-wrap: wrap; }
+  .lgx-job .ops-rowacts > button.secondary, .lgx-job .ops-rowacts > button.primary { flex: 1 1 calc(50% - 8px); min-width: 0; white-space: normal; }
+}
