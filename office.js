@@ -740,7 +740,7 @@ function officePay() {
   const all = ofAll().filter(ofMatches), live = all.filter((s) => ofStage(s) !== 'cancelled');
   const pays = [];
   live.forEach((s) => (ofRec(s), s.money.payments.forEach((p, i) => !p.confirmed && pays.push({ s, p, i }))));
-  const owing = live.filter((s) => !ofRto(s) && ofTotals(s).balance > 0 && ofStage(s) !== 'delivered');
+  const owing = live.filter((s) => !ofRto(s) && ofTotals(s).balance > 0);
   const refunds = all.filter((s) => ofStage(s) === 'cancelled' && ofTotals(s).paid > 0);
   const owed = owing.reduce((t, s) => t + ofTotals(s).balance, 0);
   const tab = (k, n, text) => `<button type="button" class="kpi" aria-pressed="${OF.payTab === k}" onclick="OF.payTab='${k}';render()"><strong>${n}</strong><span>${text}</span></button>`;
@@ -754,7 +754,7 @@ function officePayRows() {
   const all = ofAll().filter(ofMatches), live = all.filter((s) => ofStage(s) !== 'cancelled');
   const pays = [];
   live.forEach((s) => (ofRec(s), s.money.payments.forEach((p, i) => !p.confirmed && pays.push({ s, p, i }))));
-  const owing = live.filter((s) => !ofRto(s) && ofTotals(s).balance > 0 && ofStage(s) !== 'delivered');
+  const owing = live.filter((s) => !ofRto(s) && ofTotals(s).balance > 0);
   const refunds = all.filter((s) => ofStage(s) === 'cancelled' && ofTotals(s).paid > 0);
   return OF.payTab === 'confirm'
     ? pays.map(ofPayRow).join('') || '<div class="panel emptystate"><strong>Nothing to confirm</strong><p>Every payment the lots recorded has been matched.</p></div>'

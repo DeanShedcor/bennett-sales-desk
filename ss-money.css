@@ -1,0 +1,32 @@
+/* Office money at a glance: the dollar strip, the extra facts on an order row, delivered-and-owed, the Payments report. */
+.ssm-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 16px; }
+.ssm-strip.flat { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 10px 0 14px; }
+.ssm-strip > p { grid-column: 1 / -1; margin: 0; color: #51606e; font-size: 13px; }
+.ssm-cell { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ssm-cell.total { border-color: var(--steel); border-width: 2px; }
+.ssm-cell small { color: #51606e; font-size: 13px; font-weight: 700; }
+.ssm-cell b { font-size: 22px; overflow-wrap: anywhere; }
+.ssm-cell span { color: #51606e; font-size: 13px; }
+.ssm-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.ssm-facts { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 4px 0 6px; font-size: 13px; color: #51606e; }
+.ssm-facts b { color: var(--ink); }
+.ssm-rush { margin-left: 6px; }
+.ssm-owed { margin-top: 18px; }
+.ssm-owes { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
+.ssm-owes small { color: #51606e; font-size: 12px; }
+.ssm-owes b { font-size: 18px; }
+.ssm-chart { margin-bottom: 14px; }
+.ssm-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; margin: 4px 0 8px; }
+.ssm-plot { position: relative; max-width: 760px; }
+.ssm-plot svg { width: 100%; height: auto; display: block; }
+.ssm-grid { stroke: var(--line); stroke-width: 1; }
+.ssm-ax { font-size: 11px; fill: #51606e; }
+.ssm-val { font-size: 12px; font-weight: 700; fill: var(--ink); }
+.ssm-bar { cursor: default; outline: none; }
+.ssm-bar:hover, .ssm-bar:focus { opacity: 0.8; }
+.ssm-tip { position: absolute; background: var(--ink); color: #fff; font-size: 13px; padding: 5px 9px; border-radius: 6px; white-space: nowrap; pointer-events: none; }
+@media (max-width: 700px) {
+  .ssm-strip, .ssm-strip.flat { grid-template-columns: 1fr 1fr; }
+  .ssm-strip .total { grid-column: 1 / -1; }
+  .ssm-cell b { font-size: 19px; }
+}

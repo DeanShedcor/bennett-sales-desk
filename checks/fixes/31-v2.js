@@ -31,7 +31,7 @@ const near = (a, b) => Math.abs(a - b) < 0.011;
   ok('Office menu has Reports', await p.evaluate(() => { go('office'); return [...document.querySelectorAll('[data-for="office"][data-nav="of-reports"]')].some((b) => b.offsetParent && /Reports/.test(b.textContent)); }));
   await p.locator('[data-for="office"][data-nav="of-reports"]:visible').first().click();
   const reps = await p.evaluate(() => ({ page: S.page, h1: document.querySelector('.pagehead h1')?.innerText || '', tabs: [...document.querySelectorAll('#v2-rep-tabs button')].map((b) => b.innerText.trim()), hash: location.hash, section: adSection('of-reports') }));
-  ok('Reports page opens with four reports', reps.page === 'of-reports' && /Reports/.test(reps.h1) && reps.tabs.length === 4 && /Sales report/.test(reps.tabs[0]) && /tax/.test(reps.tabs[1]) && /commission/i.test(reps.tabs[2]) && /dealer/.test(reps.tabs[3]), reps);
+  ok('Reports page opens with four reports', reps.page === 'of-reports' && /Reports/.test(reps.h1) && reps.tabs.length >= 4 && /Sales report/.test(reps.tabs[0]) && /tax/.test(reps.tabs[1]) && /commission/i.test(reps.tabs[2]) && /dealer/.test(reps.tabs[3]), reps);
   ok('Reports has its own address and follows the Settings access rule', /reports/.test(reps.hash) && reps.section === 'settings', reps);
   await shot(p, 'reports');
   for (const [tab, title, old] of [['Sales tax', 'Sales tax report', 'of-v2-tax'], ['Sales report', 'Sales report', 'of-v2-sales'], ['Dealer commission', 'Dealer commission report', 'of-v2-comm']]) {
