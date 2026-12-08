@@ -1,0 +1,253 @@
+// Stock orders in one place: the Stock orders screen, saved templates, start from an old order, lot totals, add a building.
+// node 35-stock-orders.js <url> [pic]
+const { chromium } = require('playwright');
+const L = process.argv[2] || 'http://localhost:8765/', PIC = process.argv[3];
+let pass = 0, fail = 0;
+const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL ') + n + (c ? '' : ' :: ' + (typeof d === 'string' ? d : JSON.stringify(d) || ''))); };
+
+(async () => {
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
+  const errors = [];
+  const open = async (phone) => {
+    const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1360, height: 1000 }, deviceScaleFactor: 2 });
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(e.message));
+    await p.goto(L, { waitUntil: 'load' });
+    await p.waitForFunction(() => typeof SSK === 'object' && typeof render === 'function');
+    await p.evaluate(() => { if (typeof ffSetOn === 'function') ffSetOn(false); });
+    return p;
+  };
+  const shot = async (p, name, full = true) => { if (!PIC) return; await p.waitForTimeout(250); await p.evaluate((top) => { document.getElementById('toast').style.visibility = 'hidden'; if (top) scrollTo(0, 0); }, full); await p.screenshot({ path: `${PIC}-${name}.png`, fullPage: full }); await p.evaluate(() => { document.getElementById('toast').style.visibility = ''; }); };
+  const toastText = (p) => p.evaluate(() => document.getElementById('toast').textContent);
+  const counts = (p) => p.evaluate(() => ({ wait: S.stock.filter((r) => (r.stage || 0) === 0 && r.status === 'Pending').length, prog: S.stock.filter((r) => (r.stage || 0) > 0 && r.status === 'Pending').length, done: S.stock.filter((r) => r.status === 'Received').length + SSK.done.length, all: S.stock.length }));
+  const tabs = (p) => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#ssk-tabs [data-tab]')].map((b) => [b.dataset.tab, Number(b.querySelector('.ops-n').textContent)])));
+  const p = await open(false);
+
+  /* A. one home, linked from the Office and from the Sales desk */
+  await p.evaluate(() => go('of-requests'));
+  ok('Office Requests links to the Stock orders screen', await p.locator('#ssk-req-link button').count() === 1);
+  ok('Office Requests still lists the stock orders that wait', await p.evaluate(() => document.querySelectorAll('#app .ops-row').length > 0 && /Stock order STOCK-1/.test(document.getElementById('app').innerText)));
+  await p.locator('#ssk-req-link button').click();
+  const a1 = await p.evaluate(() => ({ page: S.page, h1: document.querySelector('.pagehead h1')?.innerText || '', back: document.querySelector('.backlink').innerText, side: document.body.dataset.side, note: document.querySelector('.v2-note').innerText, hash: location.hash }));
+  ok('it opens as “Stock orders” on the Office side with a way back to Requests', a1.page === 'of-stock' && /Stock orders/.test(a1.h1) && /Requests/.test(a1.back) && a1.side === 'office' && /Preview only/.test(a1.note), a1);
+  ok('the screen has its own address', /office\/stock/.test(a1.hash), a1.hash);
+  const c0 = await counts(p), t0 = await tabs(p);
+  ok('three tabs: Waiting, In progress, Delivered, with the right counts', t0.wait === c0.wait && t0.prog === c0.prog && t0.done === c0.done && c0.wait >= 2 && c0.prog >= 2 && c0.done >= 2, [t0, c0]);
+  ok('the Waiting tab says “to confirm”', /Waiting\s*to confirm/.test(await p.locator('#ssk-tabs [data-tab=wait]').innerText()));
+  await shot(p, 'stock-orders');
+  await p.evaluate(() => go('stock'));
+  ok('Sales desk Restock has “See every stock order”', await p.locator('.stockstart button', { hasText: 'See every stock order' }).count() === 1);
+  await p.locator('.stockstart button', { hasText: 'See every stock order' }).click();
+  ok('from Restock the way back says Restock', await p.evaluate(() => S.page === 'of-stock' && /Restock/.test(document.querySelector('.backlink').innerText)));
+  await p.locator('.backlink').click();
+  ok('Back goes to the Restock page, which still lists its orders', await p.evaluate(() => S.page === 'stock' && document.querySelectorAll('.stockrow').length >= 5));
+
+  /* B. Waiting: who asked, order number, price, Confirm and Edit */
+  await p.evaluate(() => sskOpen('of-requests'));
+  const first = await p.evaluate(() => { const el = document.querySelector('#ssk-list .ssk-row'); return { id: el.dataset.id, text: el.innerText, acts: [...el.querySelectorAll('[data-act]')].map((b) => b.dataset.act) }; });
+  ok('a waiting row shows when it was asked for, who asked, the order number and the price', /Asked for \w+ \d+/.test(first.text) && /Asked by Lot manager \(sample\)/.test(first.text) && first.text.includes('Stock order ' + first.id) && /\$\d,\d{3}\.\d\d/.test(first.text) && /Sample/.test(first.text), first.text);
+  ok('a waiting row has Confirm, Edit, Save as a template and Decline', ['confirm', 'edit', 'tpl', 'decline'].every((a) => first.acts.includes(a)), first.acts);
+  await p.locator(`.ssk-row[data-id="${first.id}"] [data-act=edit]`).click();
+  await p.fill('#ssk-e-price', '0');
+  await p.locator('.modal .actions .primary').click();
+  ok('Edit will not save a $0 price', /above \$0/.test(await toastText(p)) && await p.locator('.modal').count() === 1);
+  await p.fill('#ssk-e-price', '9500');
+  await p.fill('#ssk-e-note', 'Put the door on the left end');
+  await shot(p, 'edit-box', false);
+  await p.locator('.modal .actions .primary').click();
+  const e1 = await p.evaluate((id) => { const r = S.stock.find((x) => x.id === id); return { total: r.total, note: r.note, text: document.querySelector(`.ssk-row[data-id="${id}"]`).innerText, restock: (go('stock'), document.getElementById('app').innerText.includes('$9,500.00')) }; }, first.id);
+  ok('Edit saves the price and a note for the plant, and the Restock page shows the new price', e1.total === 9500 && e1.note === 'Put the door on the left end' && /\$9,500\.00/.test(e1.text) && /Note for the plant: Put the door/.test(e1.text) && e1.restock, e1);
+  await p.evaluate(() => sskOpen('of-requests'));
+  await p.locator(`.ssk-row[data-id="${first.id}"] [data-act=confirm]`).click();
+  const c1 = await counts(p), t1 = await tabs(p);
+  const b1 = await p.evaluate((id) => { const r = S.stock.find((x) => x.id === id), u = prUnits().find((x) => x.id === id); return { stage: r.stage, by: r.confirmedBy, at: !!r.confirmedAt, phase: u?.phase, gone: !document.querySelector(`.ssk-row[data-id="${id}"]`), req: (go('of-requests'), !document.getElementById('app').innerText.includes('Stock order ' + id)) }; }, first.id);
+  ok('Confirm sends it to the plant: one fewer waiting, one more in progress', c1.wait === c0.wait - 1 && c1.prog === c0.prog + 1 && t1.wait === c1.wait && t1.prog === c1.prog && /confirmed\. Sent to the plant/.test(await toastText(p)), [c0, c1, t1]);
+  ok('the confirmed order is on the plant board and off Office Requests', b1.stage === 1 && b1.at && !!b1.by && b1.phase >= 1 && b1.gone && b1.req, b1);
+  await p.evaluate(() => { sskOpen('of-requests'); SSK.tab = 'wait'; render(); });
+  const second = await p.evaluate(() => document.querySelector('#ssk-list .ssk-row').dataset.id);
+  await p.locator(`.ssk-row[data-id="${second}"] [data-act=decline]`).click();
+  ok('Decline asks why, the same way Office Requests does', /Decline stock order/i.test(await p.locator('.modal').innerText().catch(() => '')));
+  await p.evaluate(() => closeModal());
+
+  /* C. In progress and Delivered */
+  await p.locator('#ssk-tabs [data-tab=prog]').click();
+  const pr = await p.evaluate((id) => ({ n: document.querySelectorAll('#ssk-list .ssk-row').length, text: document.querySelector(`.ssk-row[data-id="${id}"]`).innerText, all: document.getElementById('ssk-list').innerText }), first.id);
+  ok('In progress shows where it is, when it was confirmed, the serial, the shop and the driver', /At the plant: /.test(pr.text) && /Confirmed \w+ \d+/.test(pr.text) && pr.text.includes('Serial ' + first.id) && /Shop: ShedCor plant/.test(pr.text) && /No driver yet|Driver: /.test(pr.text), pr.text);
+  ok('In progress rows carry their labels', /Show model|Replaces a sold building/.test(pr.all) || await p.evaluate(() => !S.stock.some((r) => (r.stage || 0) > 0 && v2LabelIds(r.id).length)), pr.all.slice(0, 300));
+  await shot(p, 'in-progress');
+  await p.locator('#ssk-tabs [data-tab=done]').click();
+  const dn = await p.evaluate(() => ({ n: document.querySelectorAll('#ssk-list .ssk-row').length, text: document.querySelector('#ssk-list .ssk-row').innerText, acts: [...document.querySelector('#ssk-list .ssk-row').querySelectorAll('[data-act]')].map((b) => b.dataset.act) }));
+  ok('Delivered lists the delivered stock orders, marked Sample, with “Order this again”', dn.n === c1.done && /Delivered \w+ \d+/.test(dn.text) && /Sample/.test(dn.text) && dn.acts.includes('again') && dn.acts.includes('tpl'), dn);
+  await p.locator('#ssk-list .ssk-row [data-act=again]').first().click();
+  const m1 = await p.locator('.modal').innerText();
+  ok('“Order this again” says what is copied and what is not', /Copied from STOCK-S01/.test(m1) && /the building and its size, the colors/.test(m1) && /customer’s name and what they paid are not copied/.test(m1) && /How many/.test(m1), m1);
+  await p.locator('.modal .actions .primary').click();
+  const c2 = await counts(p);
+  const n1 = await p.evaluate(() => { const r = S.stock[S.stock.length - 1], src = SSK.done[0]; return { tab: SSK.tab, from: r.from, by: r.by, stage: r.stage, same: JSON.stringify(r.c) === JSON.stringify(src.c), notSame: r.c !== src.c, total: r.total === src.total, shown: !!document.querySelector(`.ssk-row[data-id="${r.id}"]`), text: document.querySelector(`.ssk-row[data-id="${r.id}"]`)?.innerText || '' }; });
+  ok('it makes a new stock order that waits for the office, with the same building', c2.wait === c1.wait + 1 && c2.all === c1.all + 1 && n1.tab === 'wait' && n1.from === 'STOCK-S01' && n1.same && n1.notSame && n1.total && n1.stage === 0 && n1.shown && /Copied from STOCK-S01/.test(n1.text) && !!n1.by, [c1, c2, n1]);
+  ok('an order delivered by Logistics moves to the Delivered tab', await p.evaluate(() => { const r = S.stock.find((x) => (x.stage || 0) > 0 && x.status === 'Pending'), before = sskList('done').length; const keep = [r.status, r.stage]; r.status = 'Received'; r.stage = 3; const after = sskList('done').length, inProg = sskList('prog').includes(r); [r.status, r.stage] = keep; return after === before + 1 && !inProg; }));
+
+  /* D. Saved templates */
+  const tp0 = await p.evaluate(() => ({ n: SSK.tpl.length, rows: [...document.querySelectorAll('#ssk-tpl-list .ssk-tpl')].map((x) => x.innerText) }));
+  ok('three sample templates, each with its building, price, options, floor plan and the day it was updated', tp0.n === 3 && tp0.rows.length === 3 && tp0.rows.every((t) => /Sample/.test(t) && /\$\d,\d{3}\.\d\d/.test(t) && /options?:|No extra options/.test(t) && /Floor plan: (saved|not set)/.test(t) && /Updated \w+ \d+/.test(t) && /Order from this template/.test(t)), tp0.rows);
+  await p.evaluate(() => { SSK.tab = 'wait'; render(); });
+  await p.locator(`.ssk-row[data-id="${second}"] [data-act=tpl]`).click();
+  await p.locator('.modal .actions .primary').click();
+  ok('a template needs a name', /Type a name/.test(await toastText(p)) && await p.locator('.modal').count() === 1);
+  await p.fill('#ssk-t-name', 'Lofted barn 10 x 16');
+  await p.locator('.modal .actions .primary').click();
+  ok('two templates cannot share a name', /already has that name/.test(await toastText(p)));
+  await p.fill('#ssk-t-name', 'Dormer utility 10 x 16');
+  await p.locator('.modal .actions .primary').click();
+  const tp1 = await p.evaluate((id) => { const t = SSK.tpl[0], r = S.stock.find((x) => x.id === id); return { n: SSK.tpl.length, name: t.name, total: t.total === r.total, c: JSON.stringify(t.c) === JSON.stringify(r.c), opts: t.options.length, text: document.querySelector('#ssk-tpl-list .ssk-tpl').innerText }; }, second);
+  ok('“Save as a template” on a stock order adds it to the list with the building and price', tp1.n === 4 && tp1.name === 'Dormer utility 10 x 16' && tp1.total && tp1.c && /Dormer utility 10/.test(tp1.text) && !/Sample/.test(tp1.text) && /Updated/.test(tp1.text), tp1);
+  await p.locator('#ssk-tpl-list .ssk-tpl [data-act=rename]').first().click();
+  await p.fill('#ssk-t-name', 'Dormer utility');
+  await p.locator('.modal .actions .primary').click();
+  ok('a template can be renamed', await p.evaluate(() => SSK.tpl[0].name === 'Dormer utility' && SSK.tpl.length === 4 && /Dormer utility/.test(document.querySelector('#ssk-tpl-list .ssk-tpl strong').innerText)));
+  await shot(p, 'templates');
+  await p.locator('#ssk-tpl-list .ssk-tpl [data-act=order]').first().click();
+  const m2 = await p.locator('.modal').innerText();
+  ok('“Order from this template” asks how many', /Order from this template\?/.test(m2) && /This template carries/.test(m2) && /How many/.test(m2), m2);
+  await p.selectOption('#ssk-many', '2');
+  await p.fill('#ssk-c-note', 'For the spring sale');
+  await shot(p, 'order-from-template', false);
+  await p.locator('.modal .actions .primary').click();
+  const c3 = await counts(p);
+  const n2 = await p.evaluate(() => { const two = S.stock.slice(-2); return { ids: two.map((r) => r.id), diff: two[0].id !== two[1].id, note: two.every((r) => r.note === 'For the spring sale'), from: two[0].from, used: SSK.tpl[0].used, c: two.every((r) => JSON.stringify(r.c) === JSON.stringify(SSK.tpl[0].c)), wait: two.every((r) => r.stage === 0 && r.status === 'Pending'), unique: new Set(S.stock.map((r) => r.id)).size === S.stock.length }; });
+  ok('ordering two makes two waiting stock orders with the template’s building and the note', c3.wait === c2.wait + 2 && n2.diff && n2.note && n2.c && n2.wait && n2.unique && /template/.test(n2.from) && n2.used === 2 && /2 stock orders sent/.test(await toastText(p)), [c2, c3, n2]);
+  await p.locator('#ssk-tpl-list .ssk-tpl [data-act=delete]').first().click();
+  ok('Delete asks first', /Delete this template\?/.test(await p.locator('.modal').innerText()) && await p.evaluate(() => SSK.tpl.length === 4));
+  await p.locator('.modal .actions .primary').click();
+  ok('deleting a template keeps the orders made from it', await p.evaluate((n) => SSK.tpl.length === 3 && S.stock.length === n, c3.all));
+
+  /* E. Start from an old order */
+  await p.fill('#ssk-q', 'A');
+  ok('search waits for two letters', /at least two/.test(await p.locator('#ssk-found').innerText()));
+  await p.fill('#ssk-q', 'AA-20411');
+  const f1 = await p.locator('#ssk-found').innerText();
+  ok('search by order number finds the customer order', /AA-20411/.test(f1) && /Customer order/.test(f1) && /Morgan Avery/.test(f1) && /Copy into a new stock order/.test(f1), f1);
+  ok('typing keeps the cursor in the search box', await p.evaluate(() => document.activeElement?.id === 'ssk-q'));
+  await p.fill('#ssk-q', 'morgan av');
+  ok('search by customer name finds the same order', /AA-20411/.test(await p.locator('#ssk-found').innerText()));
+  const serial = await p.evaluate(() => lots[3].id);
+  await p.fill('#ssk-q', serial);
+  const f2 = await p.locator('#ssk-found').innerText();
+  ok('search by serial number finds the lot building', f2.includes(serial) && /On the lot/.test(f2), f2);
+  await p.fill('#ssk-q', 'zzzz');
+  ok('nothing found says so in plain words', /Nothing found for “zzzz”/.test(await p.locator('#ssk-found').innerText()));
+  await p.fill('#ssk-q', 'AA-20411');
+  await shot(p, 'old-order');
+  await p.locator('#ssk-found [data-act=copy]').first().click();
+  const m3 = await p.locator('.modal').innerText();
+  ok('the copy box names the order and says the floor plan comes along', /Copied from AA-20411/.test(m3) && /the floor plan and its notes/.test(m3) && /option/.test(m3) && !/Morgan Avery/.test(m3), m3);
+  await shot(p, 'copy-box', false);
+  await p.locator('.modal .actions .primary').click();
+  const n3 = await p.evaluate(() => { const r = S.stock[S.stock.length - 1], s = S.sales.find((x) => x.id === 'AA-20411'); return { from: r.from, c: JSON.stringify(r.c) === JSON.stringify(s.c), sheet: !!r.c.sheet?.ok, color: r.c.color === s.c.color, pkg: r.c.package === s.c.package, noName: !JSON.stringify(r).includes('Morgan'), total: r.total, lot: r.lot, custom: r.custom }; });
+  ok('the new stock order copies the building, colors, options and floor plan, and not the customer', n3.from === 'AA-20411' && n3.c && n3.sheet && n3.color && n3.pkg && n3.noName && n3.total > 0 && n3.lot === null && n3.custom, n3);
+  await p.fill('#ssk-q', serial);
+  await p.locator('#ssk-found [data-act=tpl]').first().click();
+  await p.fill('#ssk-t-name', 'From the lot');
+  await p.locator('.modal .actions .primary').click();
+  ok('an old order can be saved straight to a template', await p.evaluate((id) => SSK.tpl[0].name === 'From the lot' && SSK.tpl[0].lot === 3 && SSK.tpl[0].total === lots[3].price && SSK.tpl[0].options.length === lots[3].features.length, serial));
+  /* change it first: the builder opens with the building loaded, and sending makes a new order */
+  await p.fill('#ssk-q', 'AA-20411');
+  await p.locator('#ssk-found [data-act=copy]').first().click();
+  await p.locator('.modal .actions button', { hasText: 'Change it first' }).click();
+  const b2 = await p.evaluate(() => { const s = S.sales.find((x) => x.id === 'AA-20411'); return { page: S.page, path: S.path, style: S.c.style === s.c.style, size: S.c.size === s.c.size, color: S.c.color === s.c.color, from: SSK.fromId, edit: SSK.edit }; });
+  ok('“Change it first” opens the builder with that building loaded', b2.page === 'configure' && b2.path === 'stock' && b2.style && b2.size && b2.color && b2.from === 'AA-20411' && b2.edit === null, b2);
+  await p.evaluate(() => stockOrderReview());
+  ok('the builder’s send box offers “Save as a template”', await p.locator('#ssk-save-tpl').count() === 1);
+  await p.locator('#ssk-save-tpl').click();
+  await p.fill('#ssk-t-name', 'Morgan style porch');
+  await p.locator('.modal .actions .primary').click();
+  const d1 = await p.evaluate(() => ({ tpl: SSK.tpl[0].name, plan: SSK.tpl[0].plan, modal: document.querySelector('.modal h2')?.innerText || '', total: SSK.tpl[0].total === amount() }));
+  ok('a design in the builder can be saved as a template, and the send box comes back', d1.tpl === 'Morgan style porch' && d1.plan && /Submit this stock order/.test(d1.modal) && d1.total, d1);
+  const nb = await p.evaluate(() => S.stock.length);
+  await p.locator('.modal .actions .primary').click();
+  const n4 = await p.evaluate(() => { const r = S.stock[S.stock.length - 1]; return { n: S.stock.length, from: r.from, by: r.by, page: S.page }; });
+  ok('sending from the builder makes a new stock order that remembers where it came from', n4.n === nb + 1 && n4.from === 'AA-20411' && !!n4.by && n4.page === 'stock', n4);
+  /* Edit, then Change the building: sending changes the same order */
+  const editId = await p.evaluate(() => { sskOpen('of-requests'); SSK.tab = 'wait'; render(); return S.stock[S.stock.length - 1].id; });
+  await p.locator(`.ssk-row[data-id="${editId}"] [data-act=edit]`).click();
+  await p.locator('.modal .actions button', { hasText: 'Change the building' }).click();
+  const b3 = await p.evaluate(() => ({ page: S.page, edit: SSK.edit }));
+  await p.evaluate(() => { change('size', availableSizes(S.c.style).find((s) => s !== S.c.size), true); stockOrderReview(); });
+  const m4 = await p.evaluate(() => ({ h: document.querySelector('.modal h2').innerText, b: document.querySelector('.modal .actions .primary').innerText }));
+  ok('“Change the building” opens the builder, and the box says it saves the changes', b3.page === 'configure' && b3.edit === editId && m4.h.includes('Save the changes to ' + editId) && /Save the changes/.test(m4.b), [b3, m4]);
+  const before = await p.evaluate((id) => ({ n: S.stock.length, size: S.stock.find((r) => r.id === id).c.size }), editId);
+  await p.locator('.modal .actions .primary').click();
+  const after = await p.evaluate((id) => { const r = S.stock.find((x) => x.id === id); return { n: S.stock.length, size: r.c.size, total: r.total, name: r.name, page: S.page, edit: SSK.edit }; }, editId);
+  ok('the same order is changed, no new order is made', after.n === before.n && after.size !== before.size && after.total > 0 && after.name.includes(after.size) && after.page === 'of-stock' && after.edit === null, [before, after]);
+  ok('starting a normal stock order afterwards is not mistaken for an edit', await p.evaluate(() => { orderCustomStock(); const fine = SSK.edit === null && SSK.fromId === null; go('home'); return fine; }));
+
+  /* F. The lot: totals strip and “Add a building we already have” */
+  await p.evaluate(() => go('lot'));
+  const s0 = await p.evaluate(() => ({ tiles: Object.fromEntries([...document.querySelectorAll('#ssk-lot [data-tile]')].map((t) => [t.dataset.tile, Number(t.querySelector('strong').textContent)])), onLot: lots.filter((u) => u.status !== 'Sold').length, prog: S.stock.filter((r) => r.status === 'Pending').length, words: document.getElementById('ssk-lot').innerText, old: !!document.querySelector('.lotsummary') }));
+  ok('the lot shows total stock, rental returns, on the lot and in progress', s0.tiles.lot === s0.onLot && s0.tiles.prog === s0.prog && s0.tiles.total === s0.onLot + s0.prog && s0.tiles.rental === 2 && /total stock/.test(s0.words) && /rental returns/.test(s0.words) && /on the lot/.test(s0.words) && /in progress/.test(s0.words) && s0.old, s0);
+  await shot(p, 'lot-strip', false);
+  await p.locator('#ssk-lot button', { hasText: 'Add a building we already have' }).click();
+  await p.locator('.modal .actions .primary').click();
+  ok('adding a building needs a price', /above \$0/.test(await toastText(p)) && await p.evaluate((n) => lots.length === n, s0.onLot));
+  await p.fill('#ssk-a-price', '4200');
+  await p.fill('#ssk-a-serial', serial);
+  await p.locator('.modal .actions .primary').click();
+  ok('a serial number already on the lot is refused', /already has that serial/.test(await toastText(p)));
+  await p.selectOption('#ssk-a-style', 'Lofted');
+  ok('the sizes follow the kind of building', await p.evaluate(() => [...document.getElementById('ssk-a-size').options].map((o) => o.value).join() === availableSizes('Lofted').join()));
+  await p.selectOption('#ssk-a-size', '10x16');
+  await p.fill('#ssk-a-serial', '');
+  await p.selectOption('#ssk-a-cond', 'rental');
+  await p.fill('#ssk-a-note', 'Small dent on the back wall');
+  await shot(p, 'add-building', false);
+  const ret0 = await p.evaluate(() => TO.returns.length);
+  await p.locator('.modal .actions .primary').click();
+  const s1 = await p.evaluate(() => { const u = lots[lots.length - 1]; return { tiles: Object.fromEntries([...document.querySelectorAll('#ssk-lot [data-tile]')].map((t) => [t.dataset.tile, Number(t.querySelector('strong').textContent)])), u: { id: u.id, name: u.name, price: u.price, cond: u.condition, rental: u.rental, style: u.c.style, size: u.c.size }, ret: TO.returns.length, top: TO.returns[0], card: /Lofted Barn · rental return/.test(document.getElementById('lotcards').innerText) }; });
+  ok('a rental return is added: one more on the lot, in total stock and in rental returns', s1.tiles.lot === s0.tiles.lot + 1 && s1.tiles.total === s0.tiles.total + 1 && s1.tiles.rental === 3 && s1.tiles.prog === s0.tiles.prog, [s0.tiles, s1.tiles]);
+  ok('it gets a made-up serial, shows in the lot list as pre-owned, and the office sees the return', /^ADD-\d{4}$/.test(s1.u.id) && /rental return/.test(s1.u.name) && s1.u.price === 4200 && s1.u.cond === 'used' && s1.u.rental && s1.u.style === 'Lofted' && s1.u.size === '10x16' && s1.card && s1.ret === ret0 + 1 && s1.top.serial === s1.u.id && s1.top.kind === 'repo_intake', s1);
+  await p.evaluate(() => sskAddForm());
+  await p.fill('#ssk-a-price', '3100');
+  await p.fill('#ssk-a-serial', 'YARD-77');
+  await p.locator('.modal .actions .primary').click();
+  ok('a new building added by hand is not a rental return and makes no office return', await p.evaluate((n) => { const u = lots[lots.length - 1]; return u.id === 'YARD-77' && u.condition === 'new' && !u.rental && TO.returns.length === n && Number(document.querySelector('#ssk-lot [data-tile=rental] strong').textContent) === 3; }, ret0 + 1));
+  await p.evaluate(() => openUnit(lots.length - 2));
+  await p.waitForTimeout(300);
+  const up = await p.evaluate(() => ({ page: S.page, text: document.getElementById('app').innerText }));
+  ok('the added building opens like any other, and says it was added by hand', up.page === 'unit' && /ADD-0001/.test(up.text) && /Added by hand on the lot\. No photos yet\./.test(up.text) && /Small dent on the back wall/.test(up.text) && /Start the sale on this building/.test(up.text) && !/0 photos/.test(up.text), up.text.slice(0, 500));
+  await p.evaluate(() => go('lot'));
+  await p.locator('#ssk-lot button', { hasText: 'See every stock order' }).click();
+  ok('the lot links to the Stock orders screen, and Back says My lot', await p.evaluate(() => S.page === 'of-stock' && /My lot/.test(document.querySelector('.backlink').innerText)));
+  await p.fill('#ssk-q', 'ADD-0001');
+  ok('the added building can be found to order another like it', /ADD-0001/.test(await p.locator('#ssk-found').innerText()));
+
+  /* G. who may confirm */
+  const who = await p.evaluate(() => { const u = AD.users.find((x) => x.status === 'active' && adAccess(x, 'sales') !== 'none' && adAccess(x, 'office') === 'none' && (!adLimited(x) || adLotOk(DESK_LOT, x))); return u ? u.id : null; });
+  if (who) {
+    await p.evaluate((id) => { adView(id); sskOpen('stock'); SSK.tab = 'wait'; render(); }, who);
+    const v1 = await p.evaluate(() => ({ locked: !!document.querySelector('#app .ad-locked'), confirm: document.querySelectorAll('#ssk-list [data-act=confirm]').length, decline: document.querySelectorAll('#ssk-list [data-act=decline]').length, wait: /Waiting on the office/.test(document.getElementById('ssk-list').innerText), rows: document.querySelectorAll('#ssk-list .ssk-row').length }));
+    ok('a salesperson with no Office access can open it from the Sales desk but cannot confirm or decline', !v1.locked && v1.confirm === 0 && v1.decline === 0 && v1.wait && v1.rows > 0, v1);
+    await p.evaluate(() => sskOpen('of-requests'));
+    ok('the same person is still kept out when it is opened from the Office', await p.evaluate(() => !!document.querySelector('#app .ad-locked')));
+    await p.evaluate(() => { adView('u1'); sskOpen('of-requests'); });
+  } else ok('a salesperson with no Office access exists in the sample people', false, 'none found');
+  ok('the owner sees Confirm again', await p.evaluate(() => { SSK.tab = 'wait'; render(); return document.querySelectorAll('#ssk-list [data-act=confirm]').length > 0; }));
+
+  /* H. words, notes, phone */
+  const words = await p.evaluate(() => { sskOpen('of-requests'); return document.getElementById('app').innerText.replace(/Product notes[\s\S]*$/, ''); });
+  ok('plain words on the screen', !/\b(pending|inventory|KPI|SKU|config|V2|kanban|clone|payload)\b/i.test(words), words.match(/\b(pending|inventory|KPI|SKU|config|V2|kanban|clone|payload)\b/i));
+  ok('the product notes name what each control hooks', await p.evaluate(() => { const t = document.querySelector('.ops-notes').textContent; return /acceptIntake/.test(t) && /advanceStock\(\)/.test(t) && /still has to accept/.test(t); }));
+  const ph = await open(true);
+  await ph.evaluate(() => sskOpen('of-requests'));
+  ok('phone: the Stock orders screen fits the screen', await ph.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1 && document.querySelectorAll('#ssk-list .ssk-row').length > 0));
+  ok('phone: the top bar says Stock orders with a way back', await ph.evaluate(() => /Stock orders/.test(document.getElementById('appnav').innerText) && /Requests/.test(document.getElementById('appnav').innerText)));
+  await shot(ph, 'phone-stock-orders');
+  await ph.evaluate(() => go('lot'));
+  ok('phone: the lot totals fit the screen', await ph.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1 && document.querySelectorAll('#ssk-lot [data-tile]').length === 4));
+  await shot(ph, 'phone-lot', false);
+  await ph.evaluate(() => sskAddForm());
+  ok('phone: the add box fits the screen', await ph.evaluate(() => { const m = document.querySelector('.modal'); return m.scrollWidth - m.clientWidth <= 1; }));
+  ok('no page errors', errors.length === 0, errors.slice(0, 3));
+  console.log(`\n${pass} passed, ${fail} failed`);
+  await browser.close();
+  process.exit(fail ? 1 : 0);
+})();

@@ -1,0 +1,22 @@
+/* Stock orders in one place: the Stock orders screen, saved templates, old-order search, the lot totals strip. */
+.ssk-start { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+#ssk-tabs small { font-weight: 600; opacity: 0.75; }
+.ssk-row .ops-rowsub b, .ssk-tpl .ops-rowsub b { color: var(--ink); }
+.ssk-note { font-style: italic; }
+#ssk-old + .panel .searchbar { margin: 12px 0; }
+#ssk-found .ops-list { margin-top: 4px; }
+.ssk-lot { margin: 0 0 14px; }
+.ssk-lot .today { margin: 0 0 10px; }
+.ssk-lot .kpi { cursor: default; }
+.ssk-lot .kpi:hover { border-color: var(--line); }
+.ssk-lotacts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.ssk-lotacts .source { flex: 1 1 240px; margin: 0; }
+#ssk-req-link { margin: -6px 0 12px; }
+@media (max-width: 700px) {
+  .ssk-start > button, .ssk-lotacts > button { flex: 1 1 100%; }
+  .ssk-row .ops-rowacts, .ssk-tpl .ops-rowacts, .ssk-hit .ops-rowacts { width: 100%; }
+  .ssk-row .ops-rowacts > button:not(.link), .ssk-tpl .ops-rowacts > button:not(.link), .ssk-hit .ops-rowacts > button { flex: 1 1 100%; }
+  .ssk-lot .kpi { padding: 12px 14px; gap: 10px; }
+  .ssk-lot .kpi strong { font-size: 22px; }
+  .ssk-lot .kpi span { font-size: 12.5px; }
+}
