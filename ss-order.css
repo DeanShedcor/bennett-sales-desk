@@ -1,0 +1,28 @@
+/* Order page extras: the tabs, the customer and build cards, pictures, files, and the crew line on plant cards. */
+.od-grid[hidden] { display: none; }
+#sso-tabs { margin: 0 0 16px; }
+#sso-saledate .link { margin-left: 4px; }
+.sso-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 12px 18px; margin: 4px 0 10px; }
+.sso-facts > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.sso-facts small { color: #51606e; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.sso-facts select, .sso-facts input[type="date"] { min-height: 40px; max-width: 100%; font: inherit; padding: 6px 8px; border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); }
+#sso-build h3, .modal h3 { font-size: 15px; margin: 14px 0 6px; }
+.sso-line { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 14px; }
+.sso-line small { color: #51606e; margin-left: 4px; }
+#sso-notes { margin-bottom: 20px; }
+#sso-notes textarea { width: 100%; font: inherit; padding: 10px; border: 1.5px solid var(--line-strong); border-radius: 8px; }
+.sso-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.sso-pic { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sso-frame { aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 0; cursor: zoom-in; }
+.sso-frame span, .sso-big span { display: block; width: 100%; line-height: 0; }
+.sso-frame svg, .sso-big svg { width: 100%; height: auto; display: block; }
+.sso-mark { font-size: 11px; fill: #fff; font-weight: 700; }
+.sso-pic figcaption { display: flex; flex-wrap: wrap; gap: 4px; }
+.sso-pic figcaption .chipbtn { padding: 4px 9px; font-size: 13px; min-height: 34px; }
+.sso-big { aspect-ratio: 1; max-width: 460px; margin: 0 auto 12px; display: grid; place-items: center; overflow: hidden; background: var(--surface-2); border-radius: 10px; }
+.sso-files { display: grid; gap: 0; margin-bottom: 12px; }
+.sso-file { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.sso-file .grow { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+.sso-file small { display: block; color: #51606e; font-size: 13px; margin-top: 2px; }
+.sso-fileacts { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.sso-crew { display: block; color: #51606e; font-size: 12px; margin-top: 2px; overflow-wrap: anywhere; }
