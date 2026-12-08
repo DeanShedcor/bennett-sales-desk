@@ -276,6 +276,16 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
   ok('pressing a found customer opens “this person’s orders”', await p.evaluate(() => S.page === 'of-cust' && document.querySelector('#app h1').textContent === 'Morgan Avery'));
   const ssn = await p.evaluate(() => { const s = S.sales.find((x) => x.rtoApp); const was = s.rtoApp.a.ssn4; s.rtoApp.a.ssn4 = '7391'; s.rtoApp.a.idPhoto = 'zq-license-7391.jpg'; const out = [awFind('7391').length, awFind('zq-license').length]; s.rtoApp.a.ssn4 = was; return out; });
   ok('the search never looks in the last 4 of a social security number or the ID photo name', ssn.join() === '0,0', ssn);
+  const leak = await p.evaluate(() => {
+    const s = S.sales.find((x) => x.rtoApp), was = [s.rtoApp.a.ssn4, s.rtoApp.a.idPhoto], out = [];
+    s.rtoApp.a.ssn4 = '7391'; s.rtoApp.a.idPhoto = 'zq-license-7391.jpg';
+    const seen = (what) => { if (/7391|zq-license/.test(V2.csv || '')) out.push(what); };
+    for (const pg of Object.keys(TBL_LISTS)) { V2.csv = ''; go(pg); tblListExport(); seen('export ' + pg); TBL.view[pg] = 'table'; render(); if (/7391|zq-license/.test(document.getElementById('tbl-gen')?.textContent || '')) out.push('table ' + pg); TBL.view[pg] = 'cards'; }
+    for (const [what, fn] of [['customers', () => pplCustExport()], ['salespeople', () => pplRepsExport()]]) { V2.csv = ''; fn(); seen('export ' + what); }
+    s.rtoApp.a.ssn4 = was[0]; s.rtoApp.a.idPhoto = was[1]; go('office');
+    return out;
+  });
+  ok('no list export and no list table carries any social security digits or the ID photo name', leak.length === 0, leak);
   ok('a person who cannot open Office is not shown customers or companies', await p.evaluate(() => { adView('u12'); const g = awFind('avery').map((x) => x.title); adView('u1'); return !g.includes('Customers') && !g.includes('Salespeople'); }));
 
   /* I. someone who can only look can still use the tools */
