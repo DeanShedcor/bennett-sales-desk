@@ -90,7 +90,7 @@ const num = (t) => Number(String(t).replace(/[^0-9.-]/g, ''));
   /* D. Payments report */
   await p.evaluate(() => go('of-reports'));
   const tabs = await p.evaluate(() => [...document.querySelectorAll('#v2-rep-tabs button')].map((b) => b.innerText.trim()));
-  ok('Reports has a Payments tab', tabs.includes('Payments') && tabs.length === 5, tabs);
+  ok('Reports has a Payments tab', tabs.includes('Payments') && tabs.length >= 5, tabs);
   await p.locator('#v2-rep-tabs button', { hasText: 'Payments' }).click();
   const rep = await p.evaluate(() => {
     const all = ssmPayRows(), amts = all.map((r) => r.amount), sum = amts.reduce((a, b) => a + b, 0);

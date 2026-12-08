@@ -1,0 +1,24 @@
+/* More reports: the small charts, the extra table on the sales tax report, the search box. */
+.rpt-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.rpt-chart { margin: 0; min-width: 0; }
+.rpt-chart h3 { margin: 0 0 10px; font-size: 15px; }
+.rpt-chart.wide { grid-column: span 2; }
+.rpt-chart .ssm-plot { max-width: 470px; }
+.rpt-col { fill: var(--steel); }
+.rpt-bars { display: flex; flex-direction: column; gap: 8px; }
+.rpt-bar { display: grid; grid-template-columns: minmax(90px, 38%) 1fr auto; gap: 8px; align-items: center; font-size: 13px; }
+.rpt-bar span { overflow-wrap: anywhere; }
+.rpt-bar i { display: block; height: 14px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+.rpt-bar i b { display: block; height: 100%; background: var(--steel); border-radius: 4px; }
+.rpt-bar em { font-style: normal; font-weight: 800; white-space: nowrap; text-align: right; }
+.rpt-bar em small { font-weight: 400; color: #51606e; margin-left: 4px; }
+.rpt-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.rpt-table th, .rpt-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.rpt-table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: #51606e; }
+.rpt-search { max-width: 360px; margin: 0 0 10px; }
+#rpt-lot-one .v2-pick { max-width: 320px; }
+@media (max-width: 700px) {
+  .rpt-charts { grid-template-columns: 1fr; }
+  .rpt-chart.wide { grid-column: auto; }
+  .rpt-bar { grid-template-columns: minmax(80px, 34%) 1fr auto; }
+}
