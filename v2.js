@@ -125,7 +125,7 @@ function v2TaxData() {
   const by = {};
   for (const r of rows) {
     const b = (by[r.taxState] ||= { state: r.taxState, rate: V2.tax.rates[r.taxState] ?? 0, count: 0, paid: 0, taxable: 0, tax: 0 });
-    b.count++; b.paid = v2Cents(b.paid + r.paid); b.taxable = v2Cents(b.taxable + r.sub); b.tax = v2Cents(b.tax + r.tax);
+    b.count++; b.paid = v2Cents(b.paid + r.paid); b.taxable = v2Cents(b.taxable + (r.taxable ?? r.sub)); b.tax = v2Cents(b.tax + r.tax);
   }
   return Object.values(by).sort((a, b) => a.state.localeCompare(b.state));
 }

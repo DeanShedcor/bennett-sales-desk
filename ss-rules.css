@@ -1,0 +1,26 @@
+/* Rules and settings: the Sale and lot rules page, the driver-signs form, option switches, models a lot may not sell. */
+.ssr-nosign { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line-strong, #b8c2cc); display: flex; flex-direction: column; gap: 6px; }
+.ssr-nosign small { color: #51606e; }
+.ssr-nosign h3 { margin: 0; }
+.ssr-ticks { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px 14px; margin: 10px 0; }
+.ssr-cell { display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: var(--surface); }
+.ssr-sw { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #33414e; min-height: 32px; cursor: pointer; }
+.ssr-sw input { width: 20px; height: 20px; flex: none; }
+#ssr-lots-card select { min-height: 40px; max-width: 220px; }
+#ssr-always-card .of-inline { margin-top: 12px; }
+#ssr-always-card td input[type=checkbox] { width: 22px; height: 22px; }
+.stylecard.ssr-off { opacity: 0.45; }
+.ssr-nosell { color: #a02a1c; font-weight: 700; }
+body.ssr-norush #ix-rush-box { display: none; }
+#ssr-money { border-top: 1px dashed var(--line); margin-top: 6px; padding-top: 6px; }
+.ssr-lbl { display: none; }
+.ssr-tick { display: inline-flex; align-items: center; gap: 8px; }
+@media (max-width: 700px) {
+  .ssr-lbl { display: inline; color: #51606e; font-size: 13px; }
+  #ssr-lots-card .v2-table, #ssr-lots-card tbody, #ssr-lots-card tr, #ssr-lots-card td, #ssr-always-card .v2-table, #ssr-always-card tbody, #ssr-always-card tr, #ssr-always-card td { display: block; white-space: normal; }
+  #ssr-lots-card thead, #ssr-always-card thead { display: none; }
+  #ssr-lots-card td, #ssr-always-card td { border: 0; padding: 3px 0; }
+  #ssr-lots-card td:first-child, #ssr-always-card td:first-child { font-weight: 800; }
+  #ssr-lots-card tr, #ssr-always-card tr { border-bottom: 1px solid var(--line); padding: 10px 0; }
+  #ssr-lots-card select { max-width: 100%; display: block; margin-top: 2px; }
+}
