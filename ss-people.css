@@ -1,0 +1,30 @@
+/* Dashboard and people: the month tiles, the two charts, the band under the Office to-do list, and the small tables. */
+.ppl-tiles .kpi strong { overflow-wrap: anywhere; }
+.ppl-charts { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; margin: 14px 0; }
+.ppl-chart { margin: 0; min-width: 0; }
+.ppl-chart h2 { margin: 0 0 8px; font-size: 17px; }
+.ppl-chart .ssm-plot { max-width: none; }
+.ppl-ringrow { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.ppl-ringrow svg { width: 160px; height: 160px; flex: none; }
+.ppl-ringnum { font-size: 30px; font-weight: 800; fill: var(--ink); }
+.ppl-ringlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 150px; }
+.ppl-ringlist li { display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px; align-items: center; font-size: 14px; }
+.ppl-ringlist b { font-size: 18px; }
+.ppl-ringlist small { color: #51606e; min-width: 38px; text-align: right; }
+.ppl-band { margin: 26px 0 8px; }
+.ppl-bandhead, .ppl-cardhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+.ppl-bandhead h2 { margin: 0; font-size: 18px; }
+.ppl-cardhead h2 { margin: 0; }
+.ppl-table td .pill { margin-left: 6px; }
+.ppl-custlink { margin: 4px 0 0; }
+.ppl-ro { margin-left: 2px; }
+#ppl-read .checkrow { margin: 4px 0 6px; }
+@media (max-width: 800px) {
+  .ppl-charts { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .ppl-tiles .kpi { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .ppl-tiles .kpi strong { font-size: 24px; }
+  #ppl-days .ssm-plot { overflow-x: auto; }
+  #ppl-days .ssm-plot svg { min-width: 560px; }
+}
