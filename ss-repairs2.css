@@ -1,1 +1,47 @@
-/* ss-repairs2 */
+/* More for repair jobs: the map, the fuller add box, and "Ask for a repair". */
+.srq-mapcard { margin: 0 0 16px; }
+.srq-maphead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.srq-maphead h2 { margin: 0; }
+.srq-map { max-height: 520px; margin: 6px auto 8px; max-width: 560px; }
+.srq-dot circle { fill: var(--navy-2); }
+.srq-dot text.n { font-size: 11px; }
+.srq-faint { fill: var(--line-strong); opacity: 0.7; }
+.srq-plant { fill: var(--amber-deep); stroke: var(--ink); stroke-width: 1.5; }
+.srq-nearline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 6px 0; }
+.lg-legend i.srq-li { width: 8px; height: 8px; background: var(--line-strong); }
+
+.srq-sec { margin: 0 0 14px; padding: 0 0 4px; border-bottom: 1px solid var(--line); }
+.srq-sec:last-of-type { border-bottom: 0; }
+.srq-sec h3 { margin: 0 0 6px; font-size: 15px; }
+.srq-sec .fields { margin: 8px 0; }
+.srq-sec .field { margin: 8px 0; }
+.srq-sec textarea { display: block; width: 100%; }
+.srq-for { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 4px 0 8px; font-size: 14px; }
+.srq-for label { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
+.srq-hits { display: grid; gap: 6px; margin: 6px 0; }
+.srq-hit { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border: 1.5px solid var(--line-strong); border-radius: 10px; background: var(--surface); cursor: pointer; font: inherit; color: inherit; }
+.srq-hit:hover, .srq-hit:focus-visible { border-color: var(--ink); }
+.srq-hit span:first-child { display: grid; gap: 2px; min-width: 0; }
+.srq-hit small { color: var(--muted); font-size: 12.5px; }
+.srq-linkline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 6px 0; }
+.srq-addrsay { margin: 4px 0; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.srq-addrsay.ok { color: var(--good, #1f7a43); }
+.srq-addrsay.todo { color: var(--amber-deep, #8a5200); }
+.srq-asknote { margin: 0 0 12px; }
+
+.srq-askbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 16px; }
+.srq-askbar .source { margin: 0; }
+.srq-asklist { display: grid; gap: 4px; margin: 10px 0; }
+.srq-askrow { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.srq-askrow:last-child { border-bottom: 0; }
+.srq-askrow span { display: grid; gap: 2px; }
+.srq-askrow small { color: var(--muted); font-weight: 400; }
+.srq-more a { color: inherit; }
+.srq-problem, .srq-photos { margin-top: 2px; }
+
+@media (max-width: 640px) {
+  .srq-sec .fields { grid-template-columns: 1fr; }
+  .srq-hit { flex-direction: column; align-items: flex-start; }
+  .srq-askbar > button { flex: 1 1 100%; }
+  .srq-map { max-height: none; }
+}
