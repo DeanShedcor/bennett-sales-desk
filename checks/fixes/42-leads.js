@@ -287,7 +287,7 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
     await q.evaluate(() => sslAddSave());
     await q.waitForTimeout(200);
     const after = await q.evaluate((who) => ({ all: sslLeads().length, first: document.querySelector('#ssl-table tbody tr')?.innerText || '', now: pplReps().find((x) => x.name === who).leadsNow, dash: pplDashData(0).leads, modal: !!document.querySelector('.modal') }), before.who);
-    ok('“Add a lead” puts a new lead at the top of the list', before.btn && after.all === before.all + 1 && /Sample Newlead/.test(after.first) && !after.modal, { before, after });
+    ok('“Add a lead” puts a new lead at the top of the list', before.btn && after.all === before.all + 1 && /Sample Newlead/.test(after.first) && /Not recorded/.test(after.first) && !after.modal, { before, after });
     ok('the salesperson’s leads this month and the dashboard count the new lead too', after.now === before.now + 1 && after.dash === before.dash + 1, { before, after });
     await q.evaluate(() => sslAddForm());
     await q.fill('#ssl-a-name', 'Sample Newlead');

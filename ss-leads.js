@@ -218,7 +218,7 @@ function sslAddSave() {
   if (sslLeads().some((l) => l.key === key)) return toast('A lead with that name is already on the list.');
   if (pplCustomers().some((c) => c.key === key)) return toast('That person is already a customer. Open them from Customers.');
   const lot = sslLot(desk ? DESK_LOT : v('lot')) || LOTS[0], owner = desk ? pplDeskRep() : v('owner');
-  SSL.added.unshift({ id: 'N' + (SSL.added.length + 1), i: null, name, made: new Date(), lotId: lot.id, owner, src: v('src') || 'other', interest: 'warm', want: v('want'), phone: v('phone'), email, street: '', city: `${lot.town}, ${lot.state} ${lot.zip}`, status: 'new' });
+  SSL.added.unshift({ id: 'N' + (SSL.added.length + 1), i: null, name, made: new Date(), lotId: lot.id, owner, src: v('src'), interest: 'warm', want: v('want'), phone: v('phone'), email, street: '', city: `${lot.town}, ${lot.state} ${lot.zip}`, status: 'new' });
   closeModal();
   render();
   toast(owner ? `${name} added. ${owner} has this lead.` : `${name} added. Nobody has this lead yet.`);
