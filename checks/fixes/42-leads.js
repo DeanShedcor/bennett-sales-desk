@@ -275,6 +275,29 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
   ok('the customer form fits the phone', !(await wide(ph)) && (await ph.evaluate(() => { const m = document.querySelector('.modal').getBoundingClientRect(); return m.left >= 0 && m.right <= innerWidth + 1; })));
   await ph.evaluate(() => closeModal());
 
+  /* Add a lead (put in when the add-ons were combined): the list, the salesperson's count and the dashboard agree. */
+  {
+    const q = await open(false);
+    await q.evaluate(() => { go('office'); go('of-leads'); });
+    const before = await q.evaluate(() => { const who = sslRepNames()[0]; return { who, all: sslLeads().length, now: pplReps().find((x) => x.name === who).leadsNow, dash: pplDashData(0).leads, btn: !!document.querySelector('#ssl-filters button[onclick="sslAddForm()"]') }; });
+    await q.evaluate(() => sslAddForm());
+    await q.fill('#ssl-a-name', 'Sample Newlead');
+    await q.fill('#ssl-a-email', 'sample.newlead@example.com');
+    await q.selectOption('#ssl-a-owner', before.who);
+    await q.evaluate(() => sslAddSave());
+    await q.waitForTimeout(200);
+    const after = await q.evaluate((who) => ({ all: sslLeads().length, first: document.querySelector('#ssl-table tbody tr')?.innerText || '', now: pplReps().find((x) => x.name === who).leadsNow, dash: pplDashData(0).leads, modal: !!document.querySelector('.modal') }), before.who);
+    ok('“Add a lead” puts a new lead at the top of the list', before.btn && after.all === before.all + 1 && /Sample Newlead/.test(after.first) && !after.modal, { before, after });
+    ok('the salesperson’s leads this month and the dashboard count the new lead too', after.now === before.now + 1 && after.dash === before.dash + 1, { before, after });
+    await q.evaluate(() => sslAddForm());
+    await q.fill('#ssl-a-name', 'Sample Newlead');
+    await q.evaluate(() => sslAddSave());
+    await q.waitForTimeout(150);
+    ok('the same name twice is refused in plain words', (await q.evaluate(() => sslLeads().filter((l) => l.name === 'Sample Newlead').length)) === 1 && /already on the list/.test(await q.evaluate(() => document.querySelector('#toast')?.textContent || '')));
+    await q.evaluate(() => closeModal());
+    await q.close();
+  }
+
   ok('no errors on any page', errors.length === 0, errors);
   console.log(`\n${pass} passed, ${fail} failed`);
   await browser.close();

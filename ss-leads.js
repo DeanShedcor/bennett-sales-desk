@@ -21,6 +21,18 @@ const SSL = {
   names: {},
   base: null, sig: '',
 };
+/* "Add a lead": a lead typed here is kept in SSL.added. ss-people.js works out each salesperson's lead counts
+   in pplReps(); it is wrapped so the Salespeople list, a salesperson's page and "leads this month" on the
+   dashboard count a typed lead too. The made-up leads are built from sslRepsBase(), the count before that. */
+SSL.added = [];
+const sslRepsBase = pplReps;
+pplReps = function () {
+  const list = sslRepsBase.apply(this, arguments);
+  if (!SSL.added.length) return list;
+  const n = {};
+  for (const l of SSL.added) { const w = SSL.who[sslKey(SSL.names[l.id] ?? l.name)] || {}, owner = w.owner !== undefined ? w.owner : l.owner; if (owner) n[owner] = (n[owner] || 0) + 1; }
+  return list.map((p) => (n[p.name] ? { ...p, leadsNow: p.leadsNow + n[p.name], leadsAll: p.leadsAll + n[p.name] } : p));
+};
 const SSL_STATUS = { new: 'New', talked: 'Talked to', quoted: 'Quote sent', bought: 'Bought', lost: 'Not buying' };
 const SSL_PILL = { new: 'blue', talked: 'amber', quoted: 'amber', bought: 'good', lost: 'ghost' };
 const SSL_SRC = { ...(typeof TA_LEAD === 'object' ? TA_LEAD.source : {}), idearoom: 'IdeaRoom design' };
@@ -53,7 +65,7 @@ const sslCityLine = (c) => [c.city, [c.state, c.zip].filter(Boolean).join(' ')].
 /* ---------- The leads ---------- */
 /* Built once, and again only when the list of salespeople changes. The counts match the Salespeople list. */
 function sslBuild() {
-  const reps = pplReps(), custs = pplCustomersBase(), desk = pplDeskRep();
+  const reps = sslRepsBase(), custs = pplCustomersBase(), desk = pplDeskRep();
   const taken = new Set([...custs.map((c) => c.key), ...reps.map((p) => sslKey(p.name)), ...AD.users.map((u) => sslKey(u.name)), ...leadData.map((l) => sslKey(l.name))]);
   const used = new Set(), ids = new Set(), out = [], today = new Date();
   const name = (seed) => {
@@ -112,7 +124,7 @@ function sslBuild() {
 /* ss-people.js's own list of customers, before this file adds typed-in phone and email to it. */
 let pplCustomersBase = pplCustomers;
 function sslBase() {
-  const sig = pplReps().map((p) => p.name).join('|');
+  const sig = sslRepsBase().map((p) => p.name).join('|');
   if (!SSL.base || SSL.sig !== sig) { SSL.base = sslBuild(); SSL.sig = sig; }
   return SSL.base;
 }
@@ -120,7 +132,7 @@ function sslBase() {
 function sslLeads() {
   const custs = new Map(pplCustomers().map((c) => [c.key, c])), reps = new Map(pplReps().map((p) => [p.name, p]));
   const limited = typeof adLimited === 'function' && adLimited();
-  return sslBase().map((b) => {
+  return [...SSL.added, ...sslBase()].map((b) => {
     const name = SSL.names[b.id] ?? b.name, key = sslKey(name), w = SSL.who[key] || {}, c = custs.get(key);
     const city = w.city ?? b.city, owner = w.owner !== undefined ? w.owner : b.owner;
     return { ...b, name, key, cust: c || null, kind: c ? 'Customer' : 'Lead', phone: c ? c.phone || w.phone || b.phone : w.phone ?? b.phone, email: c ? c.email || w.email || b.email : w.email ?? b.email,
@@ -161,7 +173,7 @@ function sslOfficePage() {
     <div class="chiprow ops-tabs" id="ssl-tabs">${chip('', 'All', all.length)}${chip('has', 'Has a salesperson', all.filter((l) => l.owner).length)}${chip('none', 'Nobody yet', all.filter((l) => !l.owner).length)}</div>
     <section class="card v2-bar v2-filters" id="ssl-filters">
       ${pick('lot', 'Lot', 'All lots', uniq('lotId', sslLotName))}${pick('who', 'Salesperson', 'Everyone', uniq('owner', (v) => v))}${pick('src', 'How they found us', 'All', uniq('src', (v) => SSL_SRC[v] || v))}${pick('st', 'Where it stands', 'All', Object.entries(SSL_STATUS))}
-      ${button('Export', "sslExport('office')", 'secondary')}</section>
+      ${button('Export', "sslExport('office')", 'secondary')}${sslCan('office') ? button('Add a lead', 'sslAddForm()') : ''}</section>
     <section class="card" id="ssl-leads"><h2>${list.length === all.length ? 'Every lead' : `${list.length} of ${all.length} leads`}</h2>
       ${pplTable('ssl-table', SSL_HEADS, list.map(sslRow), 'No lead fits these choices.')}
       <p class="v2-hint">Press a name to see the lead, change where it stands, or hand it to a salesperson. A lead turns into a customer when the same name has an order. Every person here is made up.</p></section>
@@ -174,10 +186,42 @@ function sslDeskPage() {
   return `<button class="link backlink" onclick="go('home')">${icon('back', 18)} Home</button>${head('Sales desk · ' + esc(sslLotName(DESK_LOT)), 'Every lead at this lot.', 'Everyone who asked about a building here, and where each one stands.')}
     <div class="ssm-strip flat" id="ssl-strip">${pplCell('Leads', mine.length, 'at this lot', 'total')}${pplCell('Made this month', mine.filter((l) => sslIn(l.made)).length, pplMonthName(0))}${pplCell('New', mine.filter((l) => l.status === 'new').length, 'not talked to yet')}${pplCell('Now customers', mine.filter((l) => l.cust).length, 'they bought')}</div>
     <section class="card v2-bar v2-filters" id="ssl-filters"><label class="field">Where it stands<select id="ssl-d-st" onchange="SSL.desk.st=this.value;render()"><option value="">All</option>${Object.entries(SSL_STATUS).map(([v, n]) => `<option value="${v}" ${SSL.desk.st === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      ${button('Export', "sslExport('sales')", 'secondary')}</section>
+      ${button('Export', "sslExport('sales')", 'secondary')}${sslCan('sales') ? button('Add a lead', 'sslAddForm()') : ''}</section>
     <section class="card" id="ssl-leads"><h2>${list.length === mine.length ? 'Every lead' : `${list.length} of ${mine.length} leads`}</h2>
       ${pplTable('ssl-table', SSL_HEADS, list.map(sslRow), 'No lead fits this choice.')}
       <p class="v2-hint">Press a name to see the lead or change where it stands. Every person here is made up.</p></section>`;
+}
+
+/* ---------- Add a lead ---------- */
+/* The Office picks any lot and any salesperson. The Sales desk adds to its own lot, for the salesperson its
+   leads belong to (pplDeskRep()). Hooks: sslLeads() lists it, pplReps() counts it (see the top of this file). */
+function sslAddForm() {
+  if (!sslCan()) return;
+  const desk = S.page === 'leads', limited = typeof adLimited === 'function' && adLimited();
+  const lots = LOTS.filter((l) => !limited || adLotOk(l.id)).slice().sort((a, b) => a.town.localeCompare(b.town)), reps = sslRepNames(), mine = pplDeskRep();
+  const f = (key, name, more = '') => `<label class="field">${name}<input id="ssl-a-${key}" ${more}></label>`;
+  modal('Add a lead', `<p class="notice">This is a public preview. Type made-up details only.</p>
+    ${f('name', 'Name', 'maxlength="80"')}${f('phone', 'Phone', 'inputmode="tel" maxlength="30"')}${f('email', 'Email', 'type="email" maxlength="120"')}
+    ${f('want', 'What they are looking for', 'maxlength="120" placeholder="Example: 10x16 workshop"')}
+    ${desk ? `<p class="source" id="ssl-a-desk">This lead is for the ${esc(sslLotName(DESK_LOT))} lot${mine ? ', and belongs to ' + esc(mine) : ''}.</p>`
+      : `<label class="field">Lot<select id="ssl-a-lot">${lots.map((l) => `<option value="${l.id}">${esc(l.town)}, ${l.state}</option>`).join('')}</select></label>
+    <label class="field">Salesperson<select id="ssl-a-owner"><option value="">Nobody yet</option>${reps.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></label>`}
+    <label class="field">How they found us<select id="ssl-a-src"><option value="">Not recorded</option>${Object.entries(SSL_SRC).map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join('')}</select></label>
+    <div class="actions">${button('Cancel', 'closeModal()', 'secondary')}${button('Add the lead', 'sslAddSave()')}</div>`);
+}
+function sslAddSave() {
+  if (!sslCan()) return;
+  const v = (k) => (document.getElementById('ssl-a-' + k)?.value || '').trim(), desk = S.page === 'leads';
+  const name = v('name'), email = v('email'), key = sslKey(name);
+  if (!name) return toast('Type the person’s name.');
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('That email does not look right.');
+  if (sslLeads().some((l) => l.key === key)) return toast('A lead with that name is already on the list.');
+  if (pplCustomers().some((c) => c.key === key)) return toast('That person is already a customer. Open them from Customers.');
+  const lot = sslLot(desk ? DESK_LOT : v('lot')) || LOTS[0], owner = desk ? pplDeskRep() : v('owner');
+  SSL.added.unshift({ id: 'N' + (SSL.added.length + 1), i: null, name, made: new Date(), lotId: lot.id, owner, src: v('src') || 'other', interest: 'warm', want: v('want'), phone: v('phone'), email, street: '', city: `${lot.town}, ${lot.state} ${lot.zip}`, status: 'new' });
+  closeModal();
+  render();
+  toast(owner ? `${name} added. ${owner} has this lead.` : `${name} added. Nobody has this lead yet.`);
 }
 
 /* ---------- The lead box ---------- */
