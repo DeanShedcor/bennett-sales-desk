@@ -1,1 +1,31 @@
-/* ss-places */
+/* Lots, plants, drivers and dispatchers (ss-places.js). */
+.ssm-strip.flat.plc-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.plc-table td a { color: var(--steel); font-weight: 600; overflow-wrap: anywhere; }
+.plc-table td .link { font-size: 14px; min-height: 32px; }
+.plc-off { margin-left: 8px; }
+.plc-lotline { margin: 2px 0 12px; line-height: 1.9; }
+.plc-warn { margin: 8px 0 12px; padding-left: 20px; color: #51606e; }
+.plc-warn li { margin: 4px 0; }
+.plc-link { margin-top: 20px; }
+.plc-link p { margin: 0 0 10px; color: #51606e; }
+
+/* A plant's crew: three lists side by side, one under the other on a phone. */
+.plc-crew { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 10px; }
+.plc-crewcol { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; background: var(--surface); }
+.plc-crewcol h3 { margin: 0 0 6px; font-size: 16px; display: flex; align-items: baseline; gap: 8px; }
+.plc-crewcol h3 small { color: #51606e; font-weight: 700; }
+.plc-crewcol ul { list-style: none; margin: 0 0 10px; padding: 0; }
+.plc-crewcol li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.plc-crewcol li:first-child { border-top: 0; }
+.plc-crewcol li .link { font-size: 14px; flex: none; min-height: 36px; }
+.plc-crewcol .plc-none { color: #51606e; }
+.plc-add { display: flex; gap: 8px; }
+.plc-add input { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 8px 10px; border: 1.5px solid var(--line-strong); border-radius: 8px; font: inherit; background: var(--surface); color: var(--ink); }
+
+@media (max-width: 800px) {
+  .plc-crew { grid-template-columns: 1fr; }
+  .ssm-strip.flat.plc-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .ssm-strip.flat.plc-three { grid-template-columns: 1fr; }
+}
