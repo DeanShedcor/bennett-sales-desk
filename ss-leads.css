@@ -1,1 +1,15 @@
-/* ss-leads */
+/* ss-leads: the leads list, the lead box, and "About this customer" on the customer page. */
+.ssl-more { margin: 8px 0 14px; }
+#leads-panel .ssl-more { margin: 12px 0 0; }
+.ssl-want { margin: 12px 0 2px; font-weight: 600; }
+.ssl-sub { color: #51606e; font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
+.ssl-status { display: flex; flex-direction: column; gap: 4px; max-width: 280px; margin: 10px 0 6px; }
+.ssl-status select { min-height: 44px; }
+#ssl-box-facts { margin-top: 14px; }
+#ssl-table td:nth-child(2) { white-space: nowrap; }
+#ssl-table td:nth-child(11) { min-width: 200px; }
+#ssl-tabs { margin: 0 0 12px; }
+@media (max-width: 700px) {
+  .ssl-status { max-width: none; }
+  #ssl-filters .field { flex: 1 1 100%; }
+}
