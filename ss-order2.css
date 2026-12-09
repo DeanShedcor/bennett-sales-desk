@@ -1,1 +1,42 @@
-/* ss-order2 */
+/* ss-order2: finance on a sale, options and prices, the 3D tile, contact buttons, more facts on delivered rows */
+#so2-fin { margin: 0 0 12px; }
+#so2-fin .source { margin: 6px 0 0; }
+.so2-invfin { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; }
+
+.so2-lines { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+.so2-lines th { text-align: left; font-size: 11px; line-height: 1.2; text-transform: uppercase; color: var(--muted); padding: 6px 8px; border-bottom: 1.5px solid var(--line-strong); background: none; white-space: normal; vertical-align: bottom; }
+.so2-lines td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; white-space: normal; overflow-wrap: anywhere; background: none; }
+.so2-lines th:nth-child(2), .so2-lines td:nth-child(2) { text-align: center; width: 56px; }
+.so2-lines th:nth-child(3), .so2-lines td:nth-child(3) { text-align: right; width: 96px; }
+.so2-lines th:nth-child(4), .so2-lines td:nth-child(4) { text-align: right; width: 108px; }
+.so2-lines td:nth-child(3), .so2-lines td:nth-child(4), .so2-lines tfoot td:last-child { white-space: nowrap; overflow-wrap: normal; }
+.so2-lines tbody tr:first-child td { font-weight: 700; }
+.so2-lines tr.minus td { color: #a13a2a; }
+.so2-lines tr.free td:nth-child(3), .so2-lines tr.free td:nth-child(4) { color: var(--muted); }
+.so2-lines tfoot td { font-weight: 700; border-bottom: 0; padding-top: 11px; text-align: right; }
+#so2-lines .source { margin-top: 10px; }
+
+.so2-3d { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.so2-3dframe { aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; background: #12283b; border: 1px solid var(--line); border-radius: 10px; padding: 0; cursor: pointer; }
+.so2-3dframe svg { width: 100%; height: auto; display: block; }
+.so2-3dmark { font: 700 15px/1 system-ui, sans-serif; fill: #f5f3ee; letter-spacing: .04em; }
+.so2-3dcap { font-size: 13px; color: var(--muted); padding: 6px 2px; }
+.so2-3dbox { --model-h: min(52vh, 420px); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface-2); }
+.so2-3dbox .reference-model { margin: 0; }
+
+.so2-contact { margin: 10px 0 8px; }
+.so2-contact .chipbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+
+.so2-owedmore { margin-top: 0; }
+.so2-owedlabels { margin: 0 0 4px; }
+.so2-webnote { margin: 0 0 8px; }
+
+@media (max-width: 640px) {
+  .so2-lines { font-size: 12.5px; }
+  .so2-lines th { font-size: 10px; }
+  .so2-lines th, .so2-lines td { padding: 7px 3px; }
+  .so2-lines th:nth-child(2), .so2-lines td:nth-child(2) { width: 36px; }
+  .so2-lines th:nth-child(3), .so2-lines td:nth-child(3) { width: 78px; }
+  .so2-lines th:nth-child(4), .so2-lines td:nth-child(4) { width: 82px; }
+  .so2-contact .chipbtn { flex: 1 1 100%; justify-content: center; }
+}
