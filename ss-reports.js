@@ -7,12 +7,16 @@
    5. Deliveries report: every stop of every load (LG.loads, lgMiles()).
    6. Lot totals: orders and sales for each lot this month and last month, and one lot's totals.
    All four new reports are added to V2_REPORTS, drawn with v2Table() and saved with v2Export().
+   7. More charts, columns and pick lists on Stock, Plant and Deliveries (the Payments ones are in ss-reports2.js):
+      a stock chart by year, plant charts by lot and by model, delivery charts by kind and by status, the order
+      price on a delivery, and pick lists for model, customer, lot, driver, plant, on hold, order status, dispatcher,
+      where a load left from and where it went.
    Turbo Assist has no reports like these yet. Every item here is a feature the product still has to accept. */
 const RPT = {
   sales: { otype: '', model: '', state: '', who: '', cond: '', co: '' },
   stock: { stage: '', lot: '', driver: '', plant: '', cond: '', status: '', by: 'ordered', from: '', to: '' },
-  plant: { stage: '', type: '', build: '', paint: '', roof: '', roofKind: '', siding: '', by: 'finished', from: '', to: '' },
-  del: { driver: '', kind: '', label: '', status: '', from: '', to: '' },
+  plant: { stage: '', type: '', build: '', paint: '', roof: '', roofKind: '', siding: '', model: '', customer: '', lot: '', driver: '', plant: '', hold: '', status: '', by: 'finished', from: '', to: '' },
+  del: { driver: '', kind: '', label: '', status: '', stage: '', disp: '', origin: '', toCust: '', toLot: '', from: '', to: '' },
   lots: { lot: '' },
   taxq: '',
   /* Who built, painted and roofed a building. Made-up names; the Office order page can change them. */
@@ -35,6 +39,9 @@ const RPT_PAST = [
   ['SMP-P11', '8x10', 'Basic Utility', 'longs', '', 'Stock', 3644, 28, 17, 15, 'Marcus Bell', 120, 0],
   ['SMP-P12', '10x24', 'Classic Utility', 'boiling-springs', '', 'Stock', 7790, 24, 12, 9, 'Dee Alvarez', 140, 0],
 ];
+/* Made-up totals for the three years before this one, oldest first: how many stock buildings, and what they were worth.
+   The app has no buildings that old, so the yearly chart would be one bar without them. */
+const RPT_YEARS = [[148, 962400], [176, 1187300], [203, 1421900]];
 const rptAgo = (days) => new Date(Date.now() - days * 864e5);
 const rptHash = (id) => [...String(id)].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) % 9973, 7);
 const rptModel = (c, name) => (c ? label(c).replace(c.size, '').trim() : String(name || '').replace(/^\d+\s*x\s*\d+\s*/i, '').replace('Lofted Barn', 'Lofted').replace(/^Basic Studio$/, 'Basic Craftsman Studio').trim());
@@ -105,6 +112,31 @@ function rptCols(id, title, items, word) {
 function rptBars(id, title, items, worth) {
   const top = Math.max(1, ...items.map((x) => x[1])), show = items.slice(0, 8), more = items.length - show.length;
   return `<section class="card rpt-chart" id="${id}"><h3>${title}</h3><div class="rpt-bars" role="list">${show.map(([name, n, w]) => `<div class="rpt-bar" role="listitem"><span>${esc(name)}</span><i><b style="width:${Math.max(2, (n / top) * 100)}%"></b></i><em>${n}${worth ? ` <small>${money(Math.round(w))}</small>` : ''}</em></div>`).join('') || '<p class="v2-hint">Nothing to show for these choices.</p>'}</div>${more > 0 ? `<p class="v2-hint">${more} more in the table below.</p>` : ''}</section>`;
+}
+/* A chart with one bar for each year: how many on the bar, what they were worth under the year.
+   items: [year, how many, worth, made-up?]. A made-up year says "sample" in words, not only by its color. */
+function rptYears(id, title, items, hint) {
+  const whole = (n) => '$' + Math.round(n).toLocaleString('en-US');
+  const top = Math.max(1, ...items.map((x) => x[1])), step = [1, 2, 5, 10, 20, 50, 100, 200, 500].find((s) => top / s <= 4) || 1000, max = Math.ceil(top / step) * step;
+  const W = 380, H = 232, L = 30, B = 52, T = 20, ph = H - B - T, slot = (W - L - 4) / items.length, bw = Math.min(46, slot * 0.6), y = (v) => T + ph - (v / max) * ph;
+  let g = '';
+  for (let v = 0; v <= max; v += step) g += `<line x1="${L}" x2="${W - 4}" y1="${y(v)}" y2="${y(v)}" class="ssm-grid"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" class="ssm-ax">${v}</text>`;
+  items.forEach(([year, n, worth, made], i) => {
+    const x = L + slot * i + (slot - bw) / 2, mid = x + bw / 2, h = y(0) - y(n), r = Math.min(4, h);
+    if (n > 0) g += `<path d="M${x},${y(0)}V${y(n) + r}a${r},${r} 0 0 1 ${r},-${r}H${x + bw - r}a${r},${r} 0 0 1 ${r},${r}V${y(0)}Z" class="rpt-col${made ? ' soft' : ''}" data-year="${year}"><title>${year}: ${n} buildings worth ${whole(worth)}${made ? ' (sample)' : ''}</title></path><text x="${mid}" y="${y(n) - 5}" text-anchor="middle" class="ssm-val">${n}</text>`;
+    g += `<text x="${mid}" y="${H - 34}" text-anchor="middle" class="ssm-ax rpt-year">${year}</text><text x="${mid}" y="${H - 20}" text-anchor="middle" class="ssm-ax rpt-worth">${whole(worth)}</text>${made ? `<text x="${mid}" y="${H - 6}" text-anchor="middle" class="ssm-ax rpt-made">sample</text>` : ''}`;
+  });
+  return `<section class="card rpt-chart wide" id="${id}"><h3>${title}</h3><div class="ssm-plot"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart: ${title}. ${items.map(([yr, n, w, made]) => `${yr}: ${n} buildings worth ${whole(w)}${made ? ' (sample)' : ''}`).join(', ')}.">${g}</svg></div><p class="v2-hint">${hint}</p></section>`;
+}
+/* The last four years for the stock chart. This year (and any year the app really has buildings for) is counted
+   from the rows on the page; an older year with nothing in it gets its made-up totals from RPT_YEARS. */
+function rptStockYears(data) {
+  const now = new Date().getFullYear(), by = RPT.stock.by;
+  return [3, 2, 1, 0].map((back) => {
+    const year = now - back, mine = data.filter((r) => r[by] && r[by].getFullYear() === year);
+    if (mine.length || !back) return [year, mine.length, mine.reduce((n, r) => n + (Number(r.worth) || 0), 0), false];
+    return [year, RPT_YEARS[3 - back][0], RPT_YEARS[3 - back][1], true];
+  });
 }
 
 /* ---------- 1. Sales report extras ---------- */
@@ -195,12 +227,13 @@ function rptStock() {
       ${rptDate('stock', 'from', 'From')}${rptDate('stock', 'to', 'To')}
       ${button('Export', 'rptStockExport()', 'secondary')}</section>
     <section class="v2-stats" id="rpt-stock-stats">${rptStat('Buildings', data.length)}${rptStat('Worth', v2Money(sum))}${rptStat('Smallest', data.length ? v2Money(Math.min(...worth)) : '-')}${rptStat('Average', data.length ? v2Money(sum / data.length) : '-')}${rptStat('Largest', data.length ? v2Money(Math.max(...worth)) : '-')}</section>
-    <div class="rpt-charts" id="rpt-stock-charts">${rptBars('rpt-stock-where', 'By where it is · how many and what they are worth', rptCount(data, 'status', 'worth'), true)}
+    <div class="rpt-charts" id="rpt-stock-charts">${rptYears('rpt-stock-years', 'Stock by year · how many and what they were worth', rptStockYears(data), 'This year follows the choices above. The years marked “sample” are made-up numbers, because the app has no buildings that old yet.')}
+      ${rptBars('rpt-stock-where', 'By where it is · how many and what they are worth', rptCount(data, 'status', 'worth'), true)}
       ${rptBars('rpt-stock-lot', 'By lot', rptCount(data, 'lot', 'worth'), true)}${rptBars('rpt-stock-model', 'By model', rptCount(data, 'model', 'worth'), true)}</div>
     <section class="card" id="rpt-stock-table">${v2Table(RPT_STOCK_HEADS, data.map((r) => [esc(r.id), esc(r.model), esc(r.size), r.cond, v2Money(r.worth), esc(r.lot), esc(r.plant), esc(r.driver || '-'), r.stage, r.status, v2Day(r.ordered), v2Day(r.finished) || '-', v2Day(r.delivered) || '-']),
       data.length ? ['Total', data.length + ' buildings', '', '', v2Money(sum), '', '', '', '', '', '', '', ''] : null)}
       <p class="v2-hint">The dates on the buildings that sit on the Moncks Corner lot are made up. The lot list does not keep them yet.</p></section>
-    ${opsNotes([], ['Only here so far: this report, its filters, its charts and its export. Turbo Assist has no stock report yet.', 'Rows come from the lot list (lots), the plant board (prUnits(), stock only) and Logistics (LG.units, kind “stock”). The driver comes from the load the building rides on (LG.loads).'])}`;
+    ${opsNotes([], ['Only here so far: this report, its filters, its charts and its export. Turbo Assist has no stock report yet.', 'Rows come from the lot list (lots), the plant board (prUnits(), stock only) and Logistics (LG.units, kind “stock”). The driver comes from the load the building rides on (LG.loads).', 'The chart by year (rptStockYears()) counts this year from the rows on the page. The three years before it are made-up totals (RPT_YEARS) until real history is kept.'])}`;
 }
 
 /* ---------- 4. Plant report ---------- */
@@ -210,20 +243,22 @@ function rptPlantRows() {
     return { id: u.id, serial: u.serial || '', model: rptModel(u.c, u.name), size: u.size, customer: u.customer || '', lotId: u.lotId, type: u.path === 'RTO' ? 'Rent-to-own' : u.path, price: s ? s.total : u.ref?.total || (typeof sskSum === 'function' && sskSum(u.c)) || rptWorth(u.size),
       stage: phaseNames[u.phase], phase: u.phase, hold: u.hold ? u.hold.reason : '', rush: !!(s && typeof ssmRush === 'function' && ssmRush(s)), driver: rptLoadOf(u.id)?.driver || '',
       ordered: s ? rptSaleDay(s) : new Date(u.at0 || u.since), approved: s ? (s.office?.approved ? new Date(s.office.approved.at) : null) : u.phase > 0 ? new Date(u.at0 || u.since) : null, finished: u.phase === PR_DONE ? new Date(u.since) : null,
+      status: s ? OF_STAGE_NAME[ofStage(s)] : u.phase === 0 ? 'Waiting for the office' : 'Approved',
       ...rptDid(u.id, u.phase), roofKind: u.c?.roof || '', siding: u.c?.siding || '', sample: !!u.sample };
   });
   for (const p of RPT_PAST)
-    out.push({ id: p[0], serial: p[0], model: p[2], size: p[1], customer: p[4], lotId: p[3], type: p[5], price: p[6], stage: phaseNames[PR_DONE], phase: PR_DONE, hold: '', rush: !!p[12], driver: p[10], ordered: rptAgo(p[7]), approved: rptAgo(p[7] - 1), finished: rptAgo(p[8]),
+    out.push({ id: p[0], serial: p[0], model: p[2], size: p[1], customer: p[4], lotId: p[3], type: p[5], price: p[6], stage: phaseNames[PR_DONE], phase: PR_DONE, hold: '', rush: !!p[12], driver: p[10], ordered: rptAgo(p[7]), approved: rptAgo(p[7] - 1), finished: rptAgo(p[8]), status: 'Delivered',
       ...rptDid(p[0], PR_DONE), roofKind: rptHash(p[0]) % 3 ? 'Metal' : 'Shingle', siding: 'Basic groove', sample: true });
-  return out.map((r) => ({ ...r, lot: lotById(r.lotId).town }));
+  return out.map((r) => ({ ...r, lot: lotById(r.lotId).town, plant: rptPlantName(r.lotId) }));
 }
 function rptPlantData() {
   const f = RPT.plant;
-  return rptPlantRows().filter((r) => (!f.stage || r.stage === f.stage) && (!f.type || r.type === f.type) && (!f.build || r.build === f.build) && (!f.paint || r.paint === f.paint) && (!f.roof || r.roof === f.roof) && (!f.roofKind || r.roofKind === f.roofKind) && (!f.siding || r.siding === f.siding) && rptInDates(r[f.by], f));
+  return rptPlantRows().filter((r) => (!f.stage || r.stage === f.stage) && (!f.type || r.type === f.type) && (!f.build || r.build === f.build) && (!f.paint || r.paint === f.paint) && (!f.roof || r.roof === f.roof) && (!f.roofKind || r.roofKind === f.roofKind) && (!f.siding || r.siding === f.siding)
+    && (!f.model || r.model === f.model) && (!f.customer || r.customer === f.customer) && (!f.lot || r.lotId === f.lot) && (!f.driver || r.driver === f.driver) && (!f.plant || r.plant === f.plant) && (!f.hold || (f.hold === 'yes') === !!r.hold) && (!f.status || r.status === f.status) && rptInDates(r[f.by], f));
 }
-const RPT_PLANT_HEADS = ['Serial number', 'Model', 'Size', 'Type', 'Customer', 'Lot', 'Build step', 'Rush', 'On hold', 'Built by', 'Painted by', 'Roofed by', 'Driver', 'Ordered', 'Approved', 'Finished', 'Price'];
+const RPT_PLANT_HEADS = ['Serial number', 'Model', 'Size', 'Type', 'Customer', 'Lot', 'Build step', 'Rush', 'On hold', 'Built by', 'Painted by', 'Roofed by', 'Driver', 'Ordered', 'Approved', 'Finished', 'Price', 'Plant', 'Order status'];
 function rptPlantExport() {
-  v2Export('plant-report', RPT_PLANT_HEADS, rptPlantData().map((r) => [r.serial || r.id, r.model, r.size, r.type, r.customer, r.lot, r.stage, r.rush ? 'Rush' : '', r.hold, r.build, r.paint, r.roof, r.driver, v2Day(r.ordered), v2Day(r.approved), v2Day(r.finished), Number(r.price).toFixed(2)]));
+  v2Export('plant-report', RPT_PLANT_HEADS, rptPlantData().map((r) => [r.serial || r.id, r.model, r.size, r.type, r.customer, r.lot, r.stage, r.rush ? 'Rush' : '', r.hold, r.build, r.paint, r.roof, r.driver, v2Day(r.ordered), v2Day(r.approved), v2Day(r.finished), Number(r.price).toFixed(2), r.plant, r.status]));
 }
 function rptPlant() {
   const all = rptPlantRows(), data = rptPlantData(), done = data.filter((r) => r.finished), floor = data.filter((r) => r.phase > 0 && r.phase < PR_DONE), sum = rptSum(data, 'price');
@@ -237,21 +272,39 @@ function rptPlant() {
       ${rptPick('plant', 'roof', 'Roofed by', 'Anyone', all.map((r) => r.roof))}
       ${rptPick('plant', 'roofKind', 'Kind of roof', 'All', all.map((r) => r.roofKind))}
       ${rptPick('plant', 'siding', 'Kind of siding', 'All', all.map((r) => r.siding))}
+      ${rptPick('plant', 'model', 'Model', 'All models', all.map((r) => r.model))}
+      ${rptPick('plant', 'customer', 'Customer', 'Everyone', all.map((r) => r.customer))}
+      ${rptPick('plant', 'lot', 'Lot', 'All lots', all.map((r) => [r.lotId, r.lot]))}
+      ${rptPick('plant', 'driver', 'Driver', 'All drivers', all.map((r) => r.driver))}
+      ${rptPick('plant', 'plant', 'Plant', 'All plants', all.map((r) => r.plant))}
+      ${rptPick('plant', 'hold', 'On hold', 'Both', [['yes', 'On hold'], ['no', 'Not on hold']], true)}
+      ${rptPick('plant', 'status', 'Order status', 'All', all.map((r) => r.status))}
       <label class="field">Dates look at<select id="rpt-plant-by" onchange="RPT.plant.by=this.value;render()">${[['finished', 'Day finished'], ['ordered', 'Day ordered'], ['approved', 'Day approved']].map(([v, n]) => `<option value="${v}" ${RPT.plant.by === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       ${rptDate('plant', 'from', 'From')}${rptDate('plant', 'to', 'To')}
       ${button('Export', 'rptPlantExport()', 'secondary')}</section>
     <section class="v2-stats" id="rpt-plant-stats">${rptStat('Buildings', data.length)}${rptStat('Being built now', floor.length)}${rptStat('Finished', done.length)}${rptStat('Rush', data.filter((r) => r.rush).length)}${rptStat('Price of all', v2Money(sum))}</section>
     <div class="rpt-charts" id="rpt-plant-charts">${rptCols('rpt-plant-weeks', 'Buildings finished each week', rptWeeks(done.map((r) => r.finished)), 'finished')}
-      ${rptBars('rpt-plant-step', 'By build step', phaseNames.map((n) => [n, data.filter((r) => r.stage === n).length]).filter((x) => x[1]))}${rptBars('rpt-plant-type', 'By type', rptCount(data, 'type'))}</div>
-    <section class="card" id="rpt-plant-table">${v2Table(RPT_PLANT_HEADS, data.map((r) => [esc(r.serial || 'No serial yet') + rptTag(r), esc(r.model), esc(r.size), r.type, esc(r.customer || '-'), esc(r.lot), r.stage, r.rush ? '<span class="pill amber">Rush</span>' : '-', esc(r.hold || '-'), esc(r.build || 'Not yet'), esc(r.paint || 'Not yet'), esc(r.roof || 'Not yet'), esc(r.driver || '-'), v2Day(r.ordered), v2Day(r.approved) || '-', v2Day(r.finished) || '-', v2Money(r.price)]),
-      data.length ? ['Total', data.length + ' buildings', '', '', '', '', '', '', '', '', '', '', '', '', '', '', v2Money(sum)] : null)}
+      ${rptBars('rpt-plant-step', 'By build step', phaseNames.map((n) => [n, data.filter((r) => r.stage === n).length]).filter((x) => x[1]))}${rptBars('rpt-plant-type', 'By type', rptCount(data, 'type'))}
+      ${rptBars('rpt-plant-lot', 'By lot', rptCount(data, 'lot'))}${rptBars('rpt-plant-model', 'By model', rptCount(data, 'model'))}</div>
+    <section class="card" id="rpt-plant-table">${v2Table(RPT_PLANT_HEADS, data.map((r) => [esc(r.serial || 'No serial yet') + rptTag(r), esc(r.model), esc(r.size), r.type, esc(r.customer || '-'), esc(r.lot), r.stage, r.rush ? '<span class="pill amber">Rush</span>' : '-', esc(r.hold || '-'), esc(r.build || 'Not yet'), esc(r.paint || 'Not yet'), esc(r.roof || 'Not yet'), esc(r.driver || '-'), v2Day(r.ordered), v2Day(r.approved) || '-', v2Day(r.finished) || '-', v2Money(r.price), esc(r.plant), r.status]),
+      data.length ? ['Total', data.length + ' buildings', '', '', '', '', '', '', '', '', '', '', '', '', '', '', v2Money(sum), '', ''] : null)}
       <p class="v2-hint">A name shows once the building reaches that step. Twelve made-up finished buildings (SMP-P01 to SMP-P12) are here so the weekly chart has something to show.</p></section>
-    ${opsNotes([['The build steps', 'Turbo Assist’s plant board has the same nine steps (Manufacturing → Build pipeline → Plant Kanban).']], ['Only here so far: this report, its filters, its chart and its export. Turbo Assist has no plant report yet.', 'Rows come from prUnits(), the list the plant board draws. Who built, painted and roofed is kept by rptCrew() and can be changed on the Office order page.'])}`;
+    ${opsNotes([['The build steps', 'Turbo Assist’s plant board has the same nine steps (Manufacturing → Build pipeline → Plant Kanban).']], ['Only here so far: this report, its filters, its chart and its export. Turbo Assist has no plant report yet.', 'Rows come from prUnits(), the list the plant board draws. Who built, painted and roofed is kept by rptCrew() and can be changed on the Office order page.', 'The order status is the office’s own (ofStage()) for a customer order. A stock building is “Waiting for the office” until it is approved. The plant is the lot’s plant (lotPlant()). On hold comes from the plant board (PR.holds).'])}`;
 }
 
 /* ---------- 5. Deliveries report ---------- */
+/* The newest thing that happened to a stop: the load was made, noted, started or finished, or the stop was reached or done. */
+const rptDelTouched = (l, st) => { const t = Math.max(0, ...[l.made, l.startedAt, l.doneAt, st.arrived, st.done, ...(l.log || []).map((x) => x.at)].map((x) => Number(x) || 0)); return t ? new Date(t) : null; };
+/* What a row of the deliveries report knows about its building beyond the load: the order (lgSale()), the build step
+   (prUnits(), or finished once it has left the plant), the expected build date and dispatcher from the Office order
+   page (ssoBuildDay(), ssoRec()), rush (ssmRush()) and the order price (ofTotals(), or a made-up worth for a sample). */
+function rptDelMore(id, u, board) {
+  const s = u.saleId ? lgSale(u) : null, pu = board.get(id), day = s && typeof ssoBuildDay === 'function' ? ssoBuildDay(s) : '';
+  return { customer: u.customer || '', stage: pu ? phaseNames[pu.phase] : phaseNames[PR_DONE], rush: !!(s && typeof ssmRush === 'function' && ssmRush(s)), ordered: s ? rptSaleDay(s) : new Date((u.readyAt || Date.now()) - 16 * 864e5),
+    buildDay: day ? new Date(day + 'T12:00:00') : null, disp: (s && typeof ssoRec === 'function' && ssoRec(s.id).dispatcher) || 'Not picked yet', price: s ? ofTotals(s).total : rptWorth(u.size || '') };
+}
 function rptDelRows() {
-  const out = [];
+  const out = [], board = new Map(prUnits().map((x) => [x.id, x]));
   for (const l of LG.loads) {
     let legs = [], run = 0;
     try { legs = lgMiles(l).legs; } catch (e) { legs = []; }
@@ -261,43 +314,53 @@ function rptDelRows() {
       for (const id of st.units || []) {
         const u = lgUnit(id) || {}, isLot = lgStopIsLot(st), lot = isLot ? lgStopLot(st) : lotById(u.lotId);
         out.push({ id, load: l.id, date: st.done ? new Date(st.done) : l.date ? new Date(l.date + 'T12:00:00') : null, from: lgOriginName(l), to: isLot ? `${lot.town} lot` : `Home of ${u.customer || 'the customer'}`, lot: lot.town, state: lot.state, model: rptModel(null, u.name), size: u.size || '',
-          kind: isLot ? 'To a lot' : 'To a home', miles: Math.round(run), driver: l.driver || 'Not picked yet', status: st.done ? 'Delivered' : LG_STATE[l.state] || l.state, labels: labs.map((x) => v2Label(x).name), labelIds: labs, sample: !!l.sample });
+          kind: isLot ? 'To a lot' : 'To a home', miles: Math.round(run), driver: l.driver || 'Not picked yet', status: st.done ? 'Delivered' : LG_STATE[l.state] || l.state, labels: labs.map((x) => v2Label(x).name), labelIds: labs, sample: !!l.sample,
+          ...rptDelMore(id, u, board), scheduled: l.date ? new Date(l.date + 'T12:00:00') : null, delivered: st.done ? new Date(st.done) : null, updated: rptDelTouched(l, st) });
       }
     });
   }
   for (const p of RPT_PAST) {
     const lot = lotById(p[3]);
-    out.push({ id: p[0], load: '-', date: rptAgo(p[9]), from: 'ShedCor plant, Orangeburg', to: p[4] ? `Home of ${p[4]}` : `${lot.town} lot`, lot: lot.town, state: lot.state, model: p[2], size: p[1], kind: p[4] ? 'To a home' : 'To a lot', miles: p[11], driver: p[10], status: 'Delivered', labels: [], labelIds: [], sample: true });
+    out.push({ id: p[0], load: '-', date: rptAgo(p[9]), from: 'ShedCor plant, Orangeburg', to: p[4] ? `Home of ${p[4]}` : `${lot.town} lot`, lot: lot.town, state: lot.state, model: p[2], size: p[1], kind: p[4] ? 'To a home' : 'To a lot', miles: p[11], driver: p[10], status: 'Delivered', labels: [], labelIds: [], sample: true,
+      customer: p[4], stage: phaseNames[PR_DONE], rush: !!p[12], ordered: rptAgo(p[7]), buildDay: rptAgo(p[8]), disp: typeof SSO_DISPATCH === 'object' ? SSO_DISPATCH[rptHash(p[0]) % SSO_DISPATCH.length] : 'Not picked yet', price: p[6], scheduled: rptAgo(p[9]), delivered: rptAgo(p[9]), updated: rptAgo(p[9]) });
   }
   return out;
 }
 function rptDelData() {
   const f = RPT.del;
-  return rptDelRows().filter((r) => (!f.driver || r.driver === f.driver) && (!f.kind || r.kind === f.kind) && (!f.label || r.labelIds.includes(f.label)) && (!f.status || r.status === f.status) && rptInDates(r.date, f));
+  return rptDelRows().filter((r) => (!f.driver || r.driver === f.driver) && (!f.kind || r.kind === f.kind) && (!f.label || r.labelIds.includes(f.label)) && (!f.status || r.status === f.status)
+    && (!f.stage || r.stage === f.stage) && (!f.disp || r.disp === f.disp) && (!f.origin || r.from === f.origin) && (!f.toCust || (r.kind === 'To a home' && r.customer === f.toCust)) && (!f.toLot || (r.kind === 'To a lot' && r.lot === f.toLot)) && rptInDates(r.date, f));
 }
-const RPT_DEL_HEADS = ['Day', 'Load', 'Serial number', 'From', 'To', 'Lot', 'State', 'Model', 'Size', 'Kind', 'Miles (about)', 'Driver', 'Status', 'Labels'];
+const RPT_DEL_HEADS = ['Day', 'Load', 'Serial number', 'From', 'To', 'Lot', 'State', 'Model', 'Size', 'Kind', 'Miles (about)', 'Driver', 'Status', 'Labels', 'Build step', 'Rush', 'Day ordered', 'Day scheduled', 'Day delivered', 'Expected build date', 'Last updated', 'Dispatcher', 'Order price'];
 function rptDelExport() {
-  v2Export('deliveries-report', RPT_DEL_HEADS, rptDelData().map((r) => [v2Day(r.date), r.load, r.id, r.from, r.to, r.lot, r.state, r.model, r.size, r.kind, r.miles, r.driver, r.status, r.labels.join('; ')]));
+  v2Export('deliveries-report', RPT_DEL_HEADS, rptDelData().map((r) => [v2Day(r.date), r.load, r.id, r.from, r.to, r.lot, r.state, r.model, r.size, r.kind, r.miles, r.driver, r.status, r.labels.join('; '), r.stage, r.rush ? 'Rush' : '', v2Day(r.ordered), v2Day(r.scheduled), v2Day(r.delivered), v2Day(r.buildDay), v2Day(r.updated), r.disp, Number(r.price).toFixed(2)]));
 }
 function rptDel() {
-  const all = rptDelRows(), data = rptDelData(), miles = data.map((r) => r.miles), sum = miles.reduce((a, b) => a + b, 0);
+  const all = rptDelRows(), data = rptDelData(), miles = data.map((r) => r.miles), sum = miles.reduce((a, b) => a + b, 0), prices = data.map((r) => Number(r.price) || 0), psum = rptSum(data, 'price');
   const labs = typeof V2M === 'object' ? V2M.labels.list.filter((l) => all.some((r) => r.labelIds.includes(l.id))).map((l) => [l.id, l.name]) : [];
   return `${v2Head('Deliveries report', 'Every building on every load: where it went, who drove and how far.')}
-    <p class="notice v2-note">Made from sample loads. Miles are a rough guess, not a real route.</p>
+    <p class="notice v2-note">Made from sample loads. Miles are a rough guess, not a real route. A sample building with no price gets a made-up worth.</p>
     <section class="card v2-bar v2-filters">
       ${rptPick('del', 'driver', 'Driver', 'All drivers', all.map((r) => r.driver))}
       ${rptPick('del', 'kind', 'Kind of delivery', 'Both', ['To a lot', 'To a home'])}
       ${rptPick('del', 'status', 'Status', 'All', Object.values(LG_STATE).filter((n) => all.some((r) => r.status === n)), true)}
       ${rptPick('del', 'label', 'Label', 'All labels', labs)}
+      ${rptPick('del', 'stage', 'Build step', 'All steps', phaseNames.filter((n) => all.some((r) => r.stage === n)), true)}
+      ${rptPick('del', 'disp', 'Dispatcher', 'Anyone', all.map((r) => r.disp))}
+      ${rptPick('del', 'origin', 'Left from', 'Anywhere', all.map((r) => r.from))}
+      ${rptPick('del', 'toCust', 'Went to a customer', 'Any customer', all.filter((r) => r.kind === 'To a home').map((r) => r.customer))}
+      ${rptPick('del', 'toLot', 'Went to a lot', 'Any lot', all.filter((r) => r.kind === 'To a lot').map((r) => r.lot))}
       ${rptDate('del', 'from', 'From')}${rptDate('del', 'to', 'To')}
       ${button('Export', 'rptDelExport()', 'secondary')}</section>
-    <section class="v2-stats" id="rpt-del-stats">${rptStat('Buildings moved', data.length)}${rptStat('Miles in all', sum.toLocaleString('en-US'))}${rptStat('Shortest trip', data.length ? Math.min(...miles) + ' miles' : '-')}${rptStat('Average trip', data.length ? Math.round(sum / data.length) + ' miles' : '-')}${rptStat('Longest trip', data.length ? Math.max(...miles) + ' miles' : '-')}</section>
+    <section class="v2-stats" id="rpt-del-stats">${rptStat('Buildings moved', data.length)}${rptStat('Miles in all', sum.toLocaleString('en-US'))}${rptStat('Shortest trip', data.length ? Math.min(...miles) + ' miles' : '-')}${rptStat('Average trip', data.length ? Math.round(sum / data.length) + ' miles' : '-')}${rptStat('Longest trip', data.length ? Math.max(...miles) + ' miles' : '-')}
+      ${rptStat('Smallest order', data.length ? v2Money(Math.min(...prices)) : '-')}${rptStat('Average order', data.length ? v2Money(psum / data.length) : '-')}${rptStat('Largest order', data.length ? v2Money(Math.max(...prices)) : '-')}</section>
     <div class="rpt-charts" id="rpt-del-charts">${rptCols('rpt-del-weeks', 'Buildings delivered each week', rptWeeks(data.filter((r) => r.status === 'Delivered').map((r) => r.date)), 'delivered')}
-      ${rptBars('rpt-del-driver', 'By driver', rptCount(data, 'driver'))}${rptBars('rpt-del-state', 'By state', rptCount(data, (r) => V2_STATE[r.state] || r.state))}</div>
-    <section class="card" id="rpt-del-table">${v2Table(RPT_DEL_HEADS, data.map((r) => [v2Day(r.date) || 'No day yet', esc(r.load), esc(r.id) + rptTag(r), esc(r.from), esc(r.to), esc(r.lot), r.state, esc(r.model), esc(r.size), r.kind, r.miles, esc(r.driver), r.status, r.labels.map(esc).join(', ') || '-']),
-      data.length ? ['Total', '', data.length + ' buildings', '', '', '', '', '', '', '', sum.toLocaleString('en-US'), '', '', ''] : null)}
+      ${rptBars('rpt-del-driver', 'By driver', rptCount(data, 'driver'))}${rptBars('rpt-del-state', 'By state', rptCount(data, (r) => V2_STATE[r.state] || r.state))}
+      ${rptBars('rpt-del-kind', 'By kind of delivery', rptCount(data, 'kind'))}${rptBars('rpt-del-status', 'By status', rptCount(data, 'status'))}</div>
+    <section class="card" id="rpt-del-table">${v2Table(RPT_DEL_HEADS, data.map((r) => [v2Day(r.date) || 'No day yet', esc(r.load), esc(r.id) + rptTag(r), esc(r.from), esc(r.to), esc(r.lot), r.state, esc(r.model), esc(r.size), r.kind, r.miles, esc(r.driver), r.status, r.labels.map(esc).join(', ') || '-', r.stage, r.rush ? '<span class="pill amber">Rush</span>' : '-', v2Day(r.ordered) || '-', v2Day(r.scheduled) || '-', v2Day(r.delivered) || '-', v2Day(r.buildDay) || '-', v2Day(r.updated) || '-', esc(r.disp), v2Money(r.price)]),
+      data.length ? ['Total', '', data.length + ' buildings', '', '', '', '', '', '', '', sum.toLocaleString('en-US'), '', '', '', '', '', '', '', '', '', '', '', v2Money(psum)] : null)}
       <p class="v2-hint">Miles are counted from where the load starts to that stop. Twelve made-up past deliveries (SMP-P01 to SMP-P12) are here so the weekly chart has something to show.</p></section>
-    ${opsNotes([['Loads and stops', 'Turbo Assist keeps a logistics route with its stops; a unit must be marked ready to deliver before it can ride (<code>assertUnitEligibleForLogisticsRoute</code>).']], ['Only here so far: this report, its filters, its charts and its export. Turbo Assist has no deliveries report yet.', 'Rows come from LG.loads and LG.units. Miles come from lgMiles(). Labels are the ones put on a load in Logistics (v2LabelIds()).'])}`;
+    ${opsNotes([['Loads and stops', 'Turbo Assist keeps a logistics route with its stops; a unit must be marked ready to deliver before it can ride (<code>assertUnitEligibleForLogisticsRoute</code>).']], ['Only here so far: this report, its filters, its charts and its export. Turbo Assist has no deliveries report yet.', 'Rows come from LG.loads and LG.units. Miles come from lgMiles(). Labels are the ones put on a load in Logistics (v2LabelIds()).', 'The build step comes from the plant board (prUnits()); a building that has left the plant is finished. Rush (ssmRush()), the expected build date and the dispatcher (ssoBuildDay(), ssoRec()) come from the customer’s order when the building has one (lgSale()). “Last updated” is the newest note or step on the load. The order price is the order’s total before tax (ofTotals()), or a made-up worth for a sample building.'])}`;
 }
 
 /* ---------- 6. Lot totals ---------- */

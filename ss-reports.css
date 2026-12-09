@@ -22,3 +22,7 @@
   .rpt-chart.wide { grid-column: auto; }
   .rpt-bar { grid-template-columns: minmax(80px, 34%) 1fr auto; }
 }
+/* Stock by year: a made-up year is a lighter bar and says "sample" under its number. */
+.rpt-col.soft { fill: #9fb0c0; }
+.rpt-year { font-weight: 700; fill: var(--ink); }
+.rpt-made { font-style: italic; }
