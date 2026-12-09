@@ -160,10 +160,10 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
   ok('Office orders: “Show as List or Table” and Export sit above the list', g0.bar && g0.seg.join() === 'List,true,Table,false' && g0.exp && g0.before && g0.cards === g0.want && g0.cards > 0, g0);
   ok('a list that already had a search box does not get a second one', !g0.q && (await p.evaluate(() => document.querySelectorAll('#app input[type=search]').length)) === 1);
   const gx = await csv(p, '#tbl-listbar [data-tbl=list-export]');
-  ok('Export saves the orders on this tab', gx.name === 'office-orders.csv' && gx.lines[0] === 'Order,Customer,Building,Lot,Day ordered,Type,Total,Paid,Still owed,Status' && gx.lines.length === g0.want + 1 && /AA-20411,Morgan Avery/.test(gx.text), [gx.name, gx.lines[0], gx.lines.length]);
+  ok('Export saves the orders on this tab', gx.name === 'office-orders.csv' && gx.lines[0] === 'Order,Customer,Building,Lot,Day ordered,Type,Total,Paid,Still owed,Status,Serial number,Came from' && gx.lines.length === g0.want + 1 && /AA-20411,Morgan Avery/.test(gx.text), [gx.name, gx.lines[0], gx.lines.length]);
   await p.click('#tbl-listbar [data-tbl=view][data-view=table]');
   const g1 = await look(p, '#tbl-gen');
-  ok('Table shows the same orders as a table, and hides the big rows', g1.all === g0.want && g1.heads.join() === 'Order,Customer,Building,Lot,Day ordered,Type,Total,Paid,Still owed,Status' && (await p.evaluate(() => document.getElementById('of-orders').hidden && document.querySelector('#tbl-listbar [data-view=table]').getAttribute('aria-pressed') === 'true')), g1);
+  ok('Table shows the same orders as a table, and hides the big rows', g1.all === g0.want && g1.heads.join() === 'Order,Customer,Building,Lot,Day ordered,Type,Total,Paid,Still owed,Status,Serial number,Came from' && (await p.evaluate(() => document.getElementById('of-orders').hidden && document.querySelector('#tbl-listbar [data-view=table]').getAttribute('aria-pressed') === 'true')), g1);
   ok('the table has search, Columns, Rows on a page and Export', !!g1.bar && g1.bar.exp && (await p.evaluate(() => !document.querySelector('#tbl-listbar [data-tbl=list-export]'))), g1.bar);
   await th(p, '#tbl-gen', 'Total');
   await th(p, '#tbl-gen', 'Total');
