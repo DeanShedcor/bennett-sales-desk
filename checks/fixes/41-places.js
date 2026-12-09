@@ -39,8 +39,8 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
 
   /* ---------- Settings: the way in ---------- */
   await p.evaluate(() => { go('office'); go('of-settings'); });
-  const card = await p.evaluate(() => ({ title: document.querySelector('#plc-set-link h2')?.textContent, rows: [...document.querySelectorAll('#plc-set-link .sx-morerow')].map((b) => b.dataset.set), after: document.getElementById('ppl-set-link')?.nextElementSibling?.id, one: document.querySelectorAll('#plc-set-link').length }));
-  ok('Settings has one “Lots, plants, drivers and dispatchers” card with three rows, right after People and companies', card.title === 'Lots, plants, drivers and dispatchers' && card.rows.join() === 'of-places,of-drivers,of-dispatchers' && card.after === 'plc-set-link' && card.one === 1, card);
+  const card = await p.evaluate(() => ({ title: document.querySelector('#plc-set-link h2')?.textContent, rows: [...document.querySelectorAll('#plc-set-link .sx-morerow')].map((b) => b.dataset.set), after: (() => { const ids = [...document.querySelectorAll('#app section.card')].map((c) => c.id); return ids.indexOf('plc-set-link') > ids.indexOf('ppl-set-link') && ids.indexOf('ppl-set-link') >= 0 ? 'after-people' : 'wrong-place'; })(), one: document.querySelectorAll('#plc-set-link').length }));
+  ok('Settings has one “Lots, plants, drivers and dispatchers” card with three rows, after People and companies (the Leads card sits between them)', card.title === 'Lots, plants, drivers and dispatchers' && card.rows.join() === 'of-places,of-drivers,of-dispatchers' && card.after === 'after-people' && card.one === 1, card);
   await shot(p, 'settings-card', '#plc-set-link');
   await p.click('#plc-set-link [data-set="of-places"]');
   ok('the first row opens Lots and plants', await p.evaluate(() => S.page === 'of-places' && document.querySelector('.pagehead h1').textContent === 'Lots and plants.'));
