@@ -1,19 +1,44 @@
 /* Table tools (things ShedSuite has on every list that this app did not). Loaded last; one helper for every list.
    1. Every table (the report tables drawn by v2Table() and rptTable(), and the people and company tables):
-      press a column name to sort, a search box, "Columns" to hide or show a column, rows on a page with
-      Back and Next, and an Export of what you see (saved with v2Export()).
+      press a column name to sort, a search box, "Columns" to hide or show a column or to keep one in place at
+      the left or right edge (tblPin), rows on a page with Back and Next, and an Export of what you see
+      (saved with v2Export()).
    2. Every list of rows (Office orders and payments, the lot list, the plant list, Loads, Service jobs and
       People): "Show as List or Table", an Export, and a search box where the list had none. The table is drawn
       from the same data the rows use (ofAll(), lotResults(), prUnits(), LG.loads, LGX.jobs, AD.users).
+      Stock orders, Requests, Trailers and Locations are added the same way in ss-tables2.js, with rows on a
+      page in List view as well.
    3. The one search in the top bar (awFind() in app-words.js) now also looks in service jobs, customers,
       salespeople and rent-to-own and finance companies.
    Nothing in the older files changes: the tools are added to the page after render() draws it.
    Turbo Assist has no column sort, column picker, paging or export on its lists yet.
    Every item here is a feature the product still has to accept. No list, search or export shows an ID or
-   social security number. */
-const TBL = { st: {}, q: {}, view: {}, gen: '', done: new WeakSet() };
+   social security number.
+
+   HOW A NEW LIST GETS THESE TOOLS (nothing in this file has to change):
+   A. A table. Draw it inside #app with class "rpt-table" (or "v2-table") and one <thead> row. That is all:
+      sort, search, Columns (hide, and keep a column at the left or right edge), rows on a page and Export
+      are put on it by itself. Give the table or its section an id so its choices are kept as you move about.
+   B. A list of big rows. One call, any time after this file has loaded (so from any later file):
+        tblAddList('page-key', {
+          name: 'file-name-for-export',            // the saved file is called this
+          box: '#my-list',                         // the element (or elements) that holds the rows
+          heads: ['Name', 'Phone'],                // the table's column names
+          rows: () => [{ go: "openThing('id')", cells: ['Sam Lee', '(843) 555-0101'] }],  // go opens it (optional)
+          search: true,   // add a search box in List view (leave out if the page already has one)
+          paged: true,    // add "Rows on a page" with Back and Next in List view
+          item: '.ops-row',       // one row inside the box (this is the default)
+          group: 'h2.qc-group',   // a heading before each box, hidden while its box shows nothing (optional)
+          hide: '#my-list',       // what to hide in Table view (the default is the box)
+          before: '#my-list',     // where the bar goes (the default is before the first hidden thing)
+        });
+      The list then has "Show as List or Table", Export, and the table gets everything in A.
+      tblJump('words on the row') switches back to List and shows that row. */
+const TBL = { st: {}, q: {}, view: {}, lp: {}, gen: '', done: new WeakSet() };
 const TBL_PER = [5, 10, 25, 50, 100, 200];
-const tblState = (key) => (TBL.st[key] ||= { q: '', sort: null, dir: 1, hide: [], per: 50, page: 0 });
+const tblState = (key) => { const st = (TBL.st[key] ||= { q: '', sort: null, dir: 1, hide: [], per: 50, page: 0 }); st.pinL ||= []; st.pinR ||= []; return st; };
+/* A column keeps the number it was drawn with (th.dataset.tblCol), wherever it is moved to. */
+const tblCol = (th) => Number(th.dataset.tblCol);
 const tblText = (el) => String(el?.dataset?.sort ?? el?.textContent ?? '').replace(/\s+/g, ' ').trim();
 const tblPlain = (html) => { const d = document.createElement('div'); d.innerHTML = String(html ?? ''); return d.textContent.replace(/\s+/g, ' ').trim(); };
 /* What a cell is worth when sorting: numbers and dates first, then words, then empty cells last. */
@@ -59,17 +84,64 @@ function tblSetup(table, i) {
     tblRows(table).forEach((r, n) => (r.dataset.tblI = n));
   } else tblRows(table).forEach((r, n) => { if (r.dataset.tblI == null) r.dataset.tblI = 1e6 + n; });
   const wrap = table.closest('.v2-scroll') || table, has = wrap.previousElementSibling?.matches?.('.tbl-bar') ? wrap.previousElementSibling : null;
-  const want = tblRows(table).length >= 4 || st.q || st.hide.length;
+  const want = tblRows(table).length >= 4 || st.q || st.hide.length || st.pinL.length || st.pinR.length;
   if (want && !has) wrap.insertAdjacentHTML('beforebegin', tblBar(table, key));
   else if (!want && has) has.remove();
   tblApply(table);
 }
+/* Columns kept in place (SS-020): the cells are moved to the left or right edge of every row, then held there
+   while the table slides sideways. Returns which column sits at each place now. */
+function tblOrder(table) {
+  const st = tblState(table.dataset.tblkey), n = tblHeads(table).length, all = [...Array(n).keys()];
+  const L = st.pinL.filter((c) => c < n && !st.hide.includes(c)), R = st.pinR.filter((c) => c < n && !L.includes(c) && !st.hide.includes(c));
+  const want = [...L, ...all.filter((c) => !L.includes(c) && !R.includes(c)), ...R], sig = want.join(','), plain = all.join(',');
+  for (const part of [table.tHead, ...table.tBodies, table.tFoot]) for (const r of part?.rows || []) {
+    if (r.cells.length !== n) continue;
+    const have = r.dataset.tblOrd || plain;
+    if (have === sig) continue;
+    const cur = have.split(',').map(Number), cells = [...r.cells], by = [];
+    cur.forEach((c, k) => (by[c] = cells[k]));
+    want.forEach((c) => r.appendChild(by[c]));
+    if (sig === plain) delete r.dataset.tblOrd; else r.dataset.tblOrd = sig;
+  }
+  return { want, nL: L.length, nR: R.length };
+}
+function tblStick(table, nL, nR) {
+  if (!nL && !nR && !table.dataset.tblKept) return;
+  const heads = tblHeads(table), n = heads.length, wrap = table.closest('.v2-scroll') || table.parentElement;
+  /* Kept columns may take at most 60% of the width, so the rest can still be read on a phone. */
+  const room = (wrap?.clientWidth || 0) * 0.6, left = [], right = [];
+  let used = 0;
+  for (let k = 0; k < nL; k++) { const w = heads[k].offsetWidth; if (used + w > room) break; left[k] = used; used += w; }
+  let fromRight = 0;
+  for (let k = n - 1; k >= n - nR; k--) { const w = heads[k].offsetWidth; if (used + w > room) break; right[k] = fromRight; fromRight += w; used += w; }
+  if (nL || nR) {
+    let bg = '';
+    for (let el = table; el && !bg; el = el.parentElement) { const c = getComputedStyle(el).backgroundColor; if (c && c !== 'transparent' && !/rgba\(\d+, \d+, \d+, 0\)/.test(c)) bg = c; }
+    table.style.setProperty('--tbl-bg', bg || '#fff');
+    table.dataset.tblKept = '1';
+  } else delete table.dataset.tblKept;
+  for (const part of [table.tHead, ...table.tBodies, table.tFoot]) for (const r of part?.rows || []) {
+    if (r.cells.length !== n) continue;
+    [...r.cells].forEach((c, k) => {
+      const l = left[k] != null, rt = right[k] != null;
+      c.classList.toggle('tbl-pin', l || rt);
+      c.classList.toggle('tbl-pin-l', l && left[k + 1] == null);
+      c.classList.toggle('tbl-pin-r', rt && right[k - 1] == null);
+      const sl = l ? left[k] + 'px' : '', sr = rt ? right[k] + 'px' : '';
+      if (c.style.left !== sl) c.style.left = sl;
+      if (c.style.right !== sr) c.style.right = sr;
+    });
+  }
+}
 function tblApply(table) {
-  const key = table.dataset.tblkey, st = tblState(key), body = table.tBodies[0], heads = tblHeads(table), n = heads.length;
+  const key = table.dataset.tblkey, st = tblState(key), body = table.tBodies[0];
   if (!body) return;
+  const { want, nL, nR } = tblOrder(table), heads = tblHeads(table), n = heads.length, at = [];
+  want.forEach((c, k) => (at[c] = k));
   const rows = tblRows(table), now = rows.slice(), order = rows.slice().sort((a, b) => a.dataset.tblI - b.dataset.tblI);
   if (st.sort != null && st.sort < n) {
-    const v = new Map(order.map((r) => [r, tblVal(tblText(r.cells[st.sort]))]));
+    const v = new Map(order.map((r) => [r, tblVal(tblText(r.cells[at[st.sort]]))]));
     order.sort((a, b) => tblCmp(v.get(a), v.get(b), st.dir) || a.dataset.tblI - b.dataset.tblI);
   }
   if (order.some((r, k) => r !== now[k])) order.forEach((r) => body.appendChild(r));
@@ -80,9 +152,10 @@ function tblApply(table) {
   for (const r of order) { const off = !shown.has(r); if (r.hidden !== off) r.hidden = off; }
   for (const part of [table.tHead, body, table.tFoot]) for (const r of part?.rows || []) {
     if (r.cells.length !== n) continue;
-    [...r.cells].forEach((c, k) => { const off = st.hide.includes(k); if (c.hidden !== off) c.hidden = off; });
+    [...r.cells].forEach((c, k) => { const off = st.hide.includes(want[k]); if (c.hidden !== off) c.hidden = off; });
   }
-  heads.forEach((th, c) => th.setAttribute('aria-sort', st.sort === c ? (st.dir > 0 ? 'ascending' : 'descending') : 'none'));
+  heads.forEach((th) => th.setAttribute('aria-sort', st.sort === tblCol(th) ? (st.dir > 0 ? 'ascending' : 'descending') : 'none'));
+  tblStick(table, nL, nR);
   body.querySelector('.tbl-none')?.remove();
   if (q && !hit.length) body.insertAdjacentHTML('beforeend', `<tr class="tbl-none"><td colspan="${n}">Nothing in this list matches “${esc(st.q.trim())}”.</td></tr>`);
   const bar = (table.closest('.v2-scroll') || table).previousElementSibling;
@@ -93,7 +166,8 @@ function tblApply(table) {
   bar.querySelector('[data-tbl="prev"]').disabled = st.page === 0;
   bar.querySelector('[data-tbl="next"]').disabled = st.page >= pages - 1;
   const cols = bar.querySelector('[data-tbl="cols"]');
-  cols.textContent = st.hide.length ? `Columns (${st.hide.length} hidden)` : 'Columns';
+  const kept = nL + nR, said = [st.hide.length ? `${st.hide.length} hidden` : '', kept ? `${kept} kept in place` : ''].filter(Boolean).join(', ');
+  cols.textContent = said ? `Columns (${said})` : 'Columns';
 }
 function tblSort(table, col) {
   const st = tblState(table.dataset.tblkey);
@@ -106,8 +180,14 @@ function tblSort(table, col) {
 function tblColsOpen(key) {
   const table = tblFind(key), st = tblState(key);
   if (!table) return;
+  /* The list is in the order the table was first drawn, so it does not jump about when a column is moved. */
+  const heads = tblHeads(table).slice().sort((a, b) => tblCol(a) - tblCol(b)), name = (th) => esc(th.textContent.trim());
+  const pick = (side, list, other) => `<label>${side === 'l' ? 'On the left side' : 'On the right side'}<select data-tbl="pin" data-side="${side}" data-key="${esc(key)}"><option value="">None</option>${heads.filter((th) => !st.hide.includes(tblCol(th)) && !other.includes(tblCol(th))).map((th) => `<option value="${tblCol(th)}" ${list.includes(tblCol(th)) ? 'selected' : ''}>${name(th)}</option>`).join('')}</select></label>`;
   modal('Columns', `<p class="source">Untick a column to hide it. Tick it to show it again. Nothing is deleted.</p>
-    <div class="tbl-cols">${tblHeads(table).map((th, c) => `<label class="checkrow"><input type="checkbox" data-tbl="col" data-key="${esc(key)}" data-col="${c}" ${st.hide.includes(c) ? '' : 'checked'}> ${esc(th.textContent.trim())}</label>`).join('')}</div>
+    <div class="tbl-cols">${heads.map((th) => `<label class="checkrow"><input type="checkbox" data-tbl="col" data-key="${esc(key)}" data-col="${tblCol(th)}" ${st.hide.includes(tblCol(th)) ? '' : 'checked'}> ${name(th)}</label>`).join('')}</div>
+    <h3 class="tbl-keep-h">Keep a column in place</h3>
+    <p class="source">A column kept in place moves to that edge of the table and stays there while the rest slides sideways.</p>
+    <div class="tbl-keep">${pick('l', st.pinL, st.pinR)}${pick('r', st.pinR, st.pinL)}</div>
     <div class="actions"><button type="button" class="secondary" data-tbl="cols-all" data-key="${esc(key)}">Show every column</button>${button('Done', 'closeModal()')}</div>`);
 }
 function tblColSet(key, col, on) {
@@ -118,10 +198,18 @@ function tblColSet(key, col, on) {
   tblApply(table);
   return true;
 }
+/* Keep a column at the left ('l') or right ('r') edge, or let it go ('' ). One column on each side from the
+   Columns box; pass more than one number in a list to keep several. */
+function tblPin(key, side, cols) {
+  const table = tblFind(key), st = tblState(key), list = [].concat(cols ?? []).map(Number).filter((c) => Number.isInteger(c) && c >= 0);
+  if (side === 'l') { st.pinL = list; st.pinR = st.pinR.filter((c) => !list.includes(c)); }
+  else { st.pinR = list; st.pinL = st.pinL.filter((c) => !list.includes(c)); }
+  if (table) tblApply(table);
+}
 function tblExport(key) {
   const table = tblFind(key), st = tblState(key);
   if (!table) return;
-  const keep = tblHeads(table).map((th, c) => c).filter((c) => !st.hide.includes(c)), q = st.q.trim().toLowerCase();
+  const keep = tblHeads(table).map((th, k) => k).filter((k) => !st.hide.includes(tblCol(tblHeads(table)[k]))), q = st.q.trim().toLowerCase();
   const rows = tblRows(table).filter((r) => !q || r.textContent.toLowerCase().includes(q));
   v2Export(tblFile(table), keep.map((c) => tblHeads(table)[c].textContent.trim()), rows.map((r) => keep.map((c) => tblText(r.cells[c]))));
 }
@@ -165,27 +253,74 @@ function tblLists() {
     old?.remove();
     document.getElementById('tbl-view')?.remove();
     TBL.gen = '';
-    const first = e.hide ? document.querySelector(e.hide) : boxes[0];
+    const first = (e.before && document.querySelector(e.before)) || (e.hide ? document.querySelector(e.hide) : boxes[0]), lp = tblListPage(S.page);
     first.insertAdjacentHTML('beforebegin', `<div class="tbl-bar tbl-listbar" id="tbl-listbar" data-mode="${mode}">
       ${e.search && mode === 'cards' ? `<label class="tbl-q"><span class="tbl-sr">Search this list</span><input type="search" data-tbl="list-q" placeholder="Search this list" value="${esc(q)}" autocomplete="off"></label>` : ''}
       <span class="tbl-seg" role="group" aria-label="How to show this list"><span class="tbl-seglabel">Show as</span><button type="button" data-tbl="view" data-view="cards" aria-pressed="${mode === 'cards'}">List</button><button type="button" data-tbl="view" data-view="table" aria-pressed="${mode === 'table'}">Table</button></span>
-      ${mode === 'cards' ? '<button type="button" class="secondary small" data-tbl="list-export">Export</button>' : ''}</div>${mode === 'table' ? '<section class="card tbl-view" id="tbl-view"></section>' : ''}`);
+      ${e.paged && mode === 'cards' ? `<label class="tbl-per">Rows on a page <select data-tbl="list-per">${TBL_PER.map((n) => `<option ${lp.per === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}
+      ${mode === 'cards' ? '<button type="button" class="secondary small" data-tbl="list-export">Export</button>' : ''}
+      ${e.paged && mode === 'cards' ? '<span class="tbl-pager" id="tbl-list-pager"><span class="tbl-count" aria-live="polite"></span><button type="button" class="secondary small" data-tbl="list-prev">Back</button><button type="button" class="secondary small" data-tbl="list-next">Next</button></span>' : ''}</div>${mode === 'table' ? '<section class="card tbl-view" id="tbl-view"></section>' : ''}`);
   }
   for (const el of document.querySelectorAll(e.hide || e.box)) { const off = mode === 'table'; if (el.hidden !== off) el.hidden = off; }
   if (mode === 'table') {
     const rows = tblListRows(e), view = document.getElementById('tbl-view');
     const html = `<div class="v2-scroll"><table class="rpt-table tbl-gen" id="tbl-gen"><thead><tr>${e.heads.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map((r) => `<tr>${r.cells.map((c, k) => `<td>${k === 0 && r.go ? `<button type="button" class="v2-link" onclick="${r.go}">${esc(c)}</button>` : esc(c)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${e.heads.length}">Nothing in this list right now.</td></tr>`}</tbody></table></div>`;
     if (html !== TBL.gen || !view.firstChild) { view.innerHTML = html; TBL.gen = html; }
-  } else if (e.search) tblListFilter();
+  } else if (e.search || e.paged) tblListFilter();
 }
+/* Rows on a page in List view (SS-021), kept for each page of the app. */
+const tblListPage = (page) => (TBL.lp[page] ||= { per: 50, page: 0 });
+const tblListItems = (e) => [...document.querySelectorAll(e.box)].flatMap((b) => [...b.querySelectorAll(e.item || '.ops-row')]);
 function tblListFilter() {
-  const e = TBL_LISTS[S.page], q = (TBL.q[S.page] || '').trim().toLowerCase();
+  const e = TBL_LISTS[S.page], q = e && e.search ? (TBL.q[S.page] || '').trim().toLowerCase() : '';
   if (!e) return;
-  const rows = [...document.querySelectorAll(e.box)].flatMap((b) => [...b.querySelectorAll('.ops-row')]);
-  let hit = 0;
-  for (const r of rows) { const off = !!q && !r.textContent.toLowerCase().includes(q); if (r.hidden !== off) r.hidden = off; if (!off) hit++; }
+  const rows = tblListItems(e), found = rows.filter((r) => !q || r.textContent.toLowerCase().includes(q));
+  let show = found;
+  if (e.paged) {
+    const lp = tblListPage(S.page), pages = Math.max(1, Math.ceil(found.length / lp.per));
+    lp.page = Math.min(Math.max(0, lp.page), pages - 1);
+    const from = lp.page * lp.per, pager = document.getElementById('tbl-list-pager'), many = found.length > lp.per;
+    show = found.slice(from, from + lp.per);
+    if (pager) {
+      pager.querySelector('.tbl-count').textContent = found.length ? `Showing ${from + 1} to ${Math.min(from + lp.per, found.length)} of ${found.length}${q ? ` found (${rows.length} in all)` : ''}` : q ? 'Nothing found' : '';
+      const prev = pager.querySelector('[data-tbl="list-prev"]'), next = pager.querySelector('[data-tbl="list-next"]');
+      prev.hidden = next.hidden = !many;
+      prev.disabled = lp.page === 0;
+      next.disabled = lp.page >= pages - 1;
+    }
+  }
+  const on = new Set(show);
+  for (const r of rows) { const off = !on.has(r); if (r.hidden !== off) r.hidden = off; }
+  /* A heading goes with its box: while none of the box's rows show, the heading is put away too. */
+  if (e.group) for (const b of document.querySelectorAll(e.box)) {
+    const items = [...b.querySelectorAll(e.item || '.ops-row')], off = items.length > 0 && items.every((r) => r.hidden);
+    if (b.hidden !== off) b.hidden = off;
+    for (let h = b.previousElementSibling; h && !h.matches(e.box); h = h.previousElementSibling) if (h.matches(e.group)) { if (h.hidden !== off) h.hidden = off; break; }
+  }
   document.getElementById('tbl-list-none')?.remove();
-  if (q && rows.length && !hit) document.getElementById('tbl-listbar')?.insertAdjacentHTML('afterend', `<p class="notice" id="tbl-list-none">Nothing in this list matches “${esc(q)}”.</p>`);
+  if (q && rows.length && !found.length) document.getElementById('tbl-listbar')?.insertAdjacentHTML('afterend', `<p class="notice" id="tbl-list-none">Nothing in this list matches “${esc(q)}”.</p>`);
+}
+/* One call puts the tools on a new list (see the top of this file). */
+const TBL_NOTE = ['Show as List or Table, the search box and Export on this list (ss-tables.js). In the table, press a column name to sort, and use Columns and Rows on a page. Turbo Assist has none of these yet.'];
+function tblAddList(page, entry) {
+  TBL_LISTS[page] = entry;
+  if (typeof taNotesFor === 'function' && entry.note !== false) taNotesFor(page, [], TBL_NOTE);
+  return entry;
+}
+/* From the table back to the list: show the row that carries these words (its buttons are on the list row). */
+function tblJump(words) {
+  const page = S.page, e = TBL_LISTS[page];
+  if (!e) return;
+  TBL.view[page] = 'cards';
+  TBL.q[page] = '';
+  tblEnhance();
+  const rows = tblListItems(e), i = rows.findIndex((r) => r.textContent.includes(words));
+  if (i < 0) return;
+  if (e.paged) { const lp = tblListPage(page); lp.page = Math.floor(i / lp.per); tblListFilter(); }
+  const row = rows[i];
+  row.scrollIntoView({ block: 'center' });
+  row.classList.add('tbl-here');
+  setTimeout(() => row.classList.remove('tbl-here'), 2500);
 }
 
 /* ---------- Putting the tools on the page ---------- */
@@ -207,7 +342,7 @@ window.addEventListener('click', (e) => {
   if (th && !e.target.closest('button, a, input, select')) { e.stopPropagation(); return tblSort(th.closest('table'), Number(th.dataset.tblCol)); }
   if (!el) return;
   const act = el.dataset.tbl, key = el.dataset.key;
-  if (['q', 'per', 'list-q'].includes(act)) return e.stopPropagation();
+  if (['q', 'per', 'list-q', 'pin', 'list-per'].includes(act)) return e.stopPropagation();
   e.stopPropagation();
   if (act === 'col') { if (!tblColSet(key, Number(el.dataset.col), el.checked)) e.preventDefault(); return; }
   e.preventDefault();
@@ -217,7 +352,10 @@ window.addEventListener('click', (e) => {
   else if (act === 'prev' || act === 'next') { tblState(key).page += act === 'next' ? 1 : -1; const t = tblFind(key); if (t) tblApply(t); }
   else if (act === 'view') { TBL.view[S.page] = el.dataset.view; tblEnhance(); }
   else if (act === 'list-export') tblListExport();
+  else if (act === 'list-prev' || act === 'list-next') { tblListPage(S.page).page += act === 'list-next' ? 1 : -1; tblListFilter(); }
 }, true);
+/* When the window changes size the columns change width: measure the kept ones again. */
+window.addEventListener('resize', () => { for (const t of tblTables()) if (t.dataset.tblKept) tblApply(t); });
 window.addEventListener('keydown', (e) => {
   const th = e.target.closest?.('#app th.tbl-th');
   if (th && e.target === th && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tblSort(th.closest('table'), Number(th.dataset.tblCol)); }
@@ -226,9 +364,12 @@ window.addEventListener('input', (e) => {
   const el = e.target.closest?.('[data-tbl]');
   if (!el) return;
   if (el.dataset.tbl === 'q') { const st = tblState(el.dataset.key); st.q = el.value; st.page = 0; const t = tblFind(el.dataset.key); if (t) tblApply(t); }
-  else if (el.dataset.tbl === 'list-q') { TBL.q[S.page] = el.value; tblListFilter(); }
+  else if (el.dataset.tbl === 'list-q') { TBL.q[S.page] = el.value; tblListPage(S.page).page = 0; tblListFilter(); }
 }, true);
 window.addEventListener('change', (e) => {
+  const pin = e.target.closest?.('[data-tbl="pin"]'), lper = e.target.closest?.('[data-tbl="list-per"]');
+  if (pin) { const key = pin.dataset.key, side = pin.dataset.side; tblPin(key, side, pin.value === '' ? [] : [Number(pin.value)]); tblColsOpen(key); return document.querySelector(`.modal [data-tbl="pin"][data-side="${side}"]`)?.focus(); }
+  if (lper) { const lp = tblListPage(S.page); lp.per = Number(lper.value) || 50; lp.page = 0; return tblListFilter(); }
   const el = e.target.closest?.('[data-tbl="per"]');
   if (!el) return;
   const st = tblState(el.dataset.key);
@@ -283,8 +424,7 @@ if (typeof awFind === 'function') {
   };
 }
 if (typeof taNotesFor === 'function') {
-  const note = ['Show as List or Table, the search box and Export on this list (ss-tables.js). In the table, press a column name to sort, and use Columns and Rows on a page. Turbo Assist has none of these yet.'];
-  for (const page of Object.keys(TBL_LISTS)) if (page !== 'lot') taNotesFor(page, [], note);
+  for (const page of Object.keys(TBL_LISTS)) if (page !== 'lot') taNotesFor(page, [], TBL_NOTE);
   taNotesFor('of-reports', [], ['On every report table: press a column name to sort, search, Columns, and Rows on a page (ss-tables.js).']);
 }
 render();

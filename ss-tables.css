@@ -27,8 +27,19 @@ th.tbl-th[aria-sort="ascending"], th.tbl-th[aria-sort="descending"] { color: var
 .tbl-view { margin: 0 0 16px; }
 .tbl-view .tbl-bar { margin-bottom: 10px; }
 #tbl-list-none { margin: 0 0 12px; }
+/* A column kept in place: it sits at the left or right edge and stays there while the table slides. */
+.tbl-pin { position: sticky; z-index: 1; background: var(--tbl-bg, #fff); }
+th.tbl-pin { z-index: 2; }
+.tbl-pin-l { box-shadow: 2px 0 0 var(--line-strong); }
+.tbl-pin-r { box-shadow: -2px 0 0 var(--line-strong); }
+.tbl-keep-h { margin: 6px 0 2px; font-size: 16px; }
+.tbl-keep { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 14px; margin: 8px 0 14px; }
+.tbl-keep label { display: grid; gap: 4px; font-weight: 700; font-size: 14px; }
+.tbl-keep select { min-height: 44px; font: inherit; padding: 6px 10px; border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); width: 100%; }
+/* The row the table sent you back to. */
+.tbl-here { outline: 3px solid var(--steel); outline-offset: 2px; }
 @media (max-width: 640px) {
   .tbl-bar .tbl-q { flex-basis: 100%; max-width: none; }
   .tbl-pager { margin-left: 0; }
 }
-@media print { .tbl-bar { display: none; } th.tbl-th::after { content: none; } }
+@media print { .tbl-bar { display: none; } th.tbl-th::after { content: none; } .tbl-pin { position: static; box-shadow: none; } }
