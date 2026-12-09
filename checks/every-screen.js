@@ -19,7 +19,7 @@ const URL = process.argv[2] || 'http://localhost:8765/';
       /* the places, leads and repair screens added with checks 41 to 47 */
       ['of-places', () => go('of-places')], ['of-lot', () => openLot('florence')], ['of-plant', () => openPlant('orangeburg')], ['of-drivers', () => go('of-drivers')], ['of-driver', () => openDriver('marcus bell')], ['of-dispatchers', () => go('of-dispatchers')],
       ['of-leads', () => go('of-leads')], ['leads', () => go('leads')], ['of-set-repair-ask', () => go('of-set-repair-ask')], ['lg-service-map', () => { go('lg-service'); SRQ.map = true; render(); }], ['lg-service-list', () => { SRQ.map = false; render(); }],
-      ['of-stock-table', () => { go('of-stock'); }], ['lg-fleet-again', () => go('lg-fleet')], ['lg-places-again', () => go('lg-places')],
+      ['of-notices', () => go('of-notices')], ['of-stock-table', () => { go('of-stock'); }], ['lg-fleet-again', () => go('lg-fleet')], ['lg-places-again', () => go('lg-places')],
     ];
     for (const [name, fn] of steps) {
       try { await p.evaluate(fn); } catch (e) { console.log('STEP ERROR', w, name, String(e.message).slice(0, 160)); bad++; continue; }
