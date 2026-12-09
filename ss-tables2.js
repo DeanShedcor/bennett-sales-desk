@@ -57,3 +57,19 @@ if (typeof tblAddList === 'function') {
   if (typeof taNotesFor === 'function') taNotesFor('of-requests', [], ['Rows on a page on this list (ss-tables.js). The search and the lot pick above it were already here.']);
   render();
 }
+
+/* Opening the app straight on the address of a page that a late file adds (Reports, This month, Stock
+   orders, Salespeople, Lots and plants and so on). app-shell.js reads the address before the late files have
+   added their pages, so asApply() did not know the page and fell back to that side's first screen. This is
+   the last file to load: read the first address once more, now that every page is known. It only acts when
+   the app is still sitting on that side's first screen, so a sale being picked back up is never started twice. */
+try {
+  const first = (performance.getEntriesByType('navigation')[0]?.name || '').split('#')[1] || '';
+  const parts = first.split('/').filter(Boolean);
+  const side = typeof AS_SIDE === 'object' ? Object.keys(AS_SIDE).find((k) => AS_SIDE[k] === parts[0]) : '';
+  if (typeof AS === 'object' && !AS.booted && side && side !== 'sales' && parts[1] && S.page === AS_HOME[side] && OPS_SCREENS[AS_PRE[side] + decodeURIComponent(parts[1])]) {
+    AS.applying = true;
+    try { if (asApply('#' + first, true)) render(); } finally { AS.applying = false; }
+  }
+} catch (e) {}
+

@@ -304,7 +304,7 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
   await p.evaluate(() => { adView('u1'); adUser('u8').readOnly = false; });
 
   /* J. nothing else moved */
-  const quiet = await p.evaluate(() => { const out = []; for (const pg of ['home', 'start', 'orders', 'office', 'prod', 'logi', 'lg-cal', 'of-settings', 'of-requests']) { go(pg); if (document.querySelector('#app .tbl-bar')) out.push(pg); } return out; });
+  const quiet = await p.evaluate(() => { const out = []; for (const pg of ['home', 'start', 'orders', 'office', 'prod', 'logi', 'lg-cal', 'of-settings']) { go(pg); if (document.querySelector('#app .tbl-bar')) out.push(pg); } return out; });
   ok('screens with no list or table get no tools bar', quiet.length === 0, quiet);
   await p.evaluate(() => go('of-prices'));
   ok('the price sheet’s typing boxes are left alone', await p.evaluate(() => !document.querySelector('#app th.tbl-th') || [...document.querySelectorAll('#app th.tbl-th')].every((t) => t.closest('table').matches('.v2-table, .rpt-table'))));
