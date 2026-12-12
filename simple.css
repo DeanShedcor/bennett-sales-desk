@@ -1,0 +1,119 @@
+/* Simpler screens, by job (PREVIEW). See simple.js. Nothing here applies to the Super user. */
+.smp-hide { display: none !important; }
+#smp-chip, #smp-menu { display: none; }
+body[data-job]:not([data-job=super]) #smp-chip { display: inline-flex; }
+body[data-job]:not([data-job=super]) #smp-menu { display: inline-flex; width: auto; padding: 0 14px; font-weight: 700; }
+body[data-job=super] #smp-chip { display: inline-flex; }
+.smp-chip { align-items: center; background: #f5a81c; color: #13213a; border: 0; border-radius: 999px; font: inherit; font-weight: 700; font-size: 13px; padding: 5px 12px; cursor: pointer; margin-right: 12px; white-space: nowrap; }
+.smp-nav { display: none !important; }
+
+/* 0. the slider */
+#smp-pick { position: fixed; inset: 0; z-index: 5000; background: #eef1f5; overflow: auto; display: none; }
+body[data-smp-open] #smp-pick { display: block; }
+body[data-smp-open] { overflow: hidden; }
+#smp-pick .smp-in { max-width: 1120px; margin: 0 auto; padding: 44px 24px 64px; }
+#smp-pick .smp-brand { font-weight: 800; letter-spacing: .14em; color: #13213a; font-size: 14px; }
+#smp-pick h1 { font-size: 44px; line-height: 1.05; margin: 14px 0 8px; color: #13213a; }
+#smp-pick .smp-sub { font-size: 18px; color: #4a5568; margin: 0 0 20px; max-width: 640px; }
+#smp-pick .smp-note { display: inline-block; background: #fff4d6; color: #7a4b00; border-radius: 8px; padding: 6px 12px; font-size: 14px; font-weight: 600; margin-bottom: 20px; }
+.smp-slider { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); background: #13213a; border-radius: 16px; padding: 6px; }
+.smp-slider button { position: relative; z-index: 1; background: none; border: 0; color: #c9d3e2; font: inherit; font-weight: 700; font-size: 17px; padding: 16px 4px; border-radius: 12px; cursor: pointer; transition: color .2s; min-height: 48px; }
+.smp-slider button[aria-pressed=true] { color: #13213a; }
+.smp-thumb { position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / var(--n)); background: #f5a81c; border-radius: 12px; transition: transform .28s cubic-bezier(.3, .8, .3, 1); }
+.smp-card { background: #fff; border: 1px solid #d5dbe5; border-radius: 16px; padding: 28px; margin-top: 22px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; }
+.smp-card h2 { font-size: 28px; margin: 0 0 6px; color: #13213a; }
+.smp-card .smp-who { color: #4a5568; font-size: 16px; margin: 0 0 18px; }
+.smp-card h3 { font-size: 13px; letter-spacing: .12em; color: #8a5200; margin: 0 0 10px; }
+.smp-card ul { margin: 0; padding-left: 20px; font-size: 17px; line-height: 1.55; color: #243042; }
+.smp-menu { display: flex; flex-wrap: wrap; gap: 8px; }
+.smp-menu span { background: #eef1f5; border: 1px solid #d5dbe5; border-radius: 999px; padding: 7px 14px; font-weight: 600; font-size: 15px; color: #13213a; }
+.smp-hidden { margin-top: 16px; font-size: 15px; color: #5a6575; }
+.smp-go { margin-top: 24px; background: #f5a81c; color: #13213a; border: 0; border-radius: 12px; font: inherit; font-weight: 800; font-size: 18px; padding: 16px 26px; cursor: pointer; }
+@media (max-width: 760px) {
+  #smp-pick .smp-in { padding: 28px 16px 48px; }
+  #smp-pick h1 { font-size: 30px; }
+  .smp-slider { grid-template-columns: repeat(4, 1fr); }
+  .smp-thumb { display: none; }
+  .smp-slider button[aria-pressed=true] { background: #f5a81c; }
+  .smp-slider button { font-size: 15px; padding: 12px 2px; }
+  .smp-card { grid-template-columns: 1fr; padding: 20px; gap: 22px; }
+  .smp-go { width: 100%; }
+}
+
+/* 1. no row of side buttons   2. three buttons at the top right   3. no gray sentence under a title */
+body[data-job]:not([data-job=super]) .sideswitch { display: none !important; }
+body[data-job]:not([data-job=super]) #ad-gear, body[data-job]:not([data-job=super]) #ta-ans-btn { display: none !important; }
+body[data-job]:not([data-job=super]) .pagehead .lede, body[data-job]:not([data-job=super]) #app > .v2-lede { display: none !important; }
+
+/* the menus */
+body[data-job=sales] [data-for=sales][data-nav=performance], body[data-job=sales] [data-for=sales][data-nav=stock] { display: none !important; }
+body[data-job=office] [data-nav=of-reports], body[data-job=office] [data-nav=of-settings], body[data-job=office] .tabbar [data-more=office] { display: none !important; }
+body[data-job=owner] .topnav > [data-for=office]:not(.smp-nav), body[data-job=owner] .tabbar > [data-for=office]:not(.smp-nav), body[data-job=owner] .tabbar [data-more] { display: none !important; }
+body[data-job=owner] .topcta { display: none !important; }
+body[data-job=logi] .topnav > [data-for=logi]:not(.smp-nav), body[data-job=logi] .tabbar > [data-for=logi]:not(.smp-nav), body[data-job=logi] .tabbar [data-more] { display: none !important; }
+body[data-job=driver] .topnav > [data-for=logi], body[data-job=driver] .tabbar, body[data-job=driver] .topcta, body[data-job=driver] .lgp-viewline { display: none !important; }
+body[data-job=plant] .topnav > [data-for=prod], body[data-job=plant] .topnav > [data-for=qc], body[data-job=plant] .tabbar { display: none !important; }
+body[data-job=owner][data-side=office] .topnav > .smp-nav[data-smp=owner] { display: inline-flex !important; }
+body[data-job=logi][data-side=logi] .topnav > .smp-nav[data-smp=logi] { display: inline-flex !important; }
+@media (max-width: 900px) {
+  body[data-job=office][data-side=office] .tabbar > .smp-nav[data-smp=office], body[data-job=owner][data-side=office] .tabbar > .smp-nav[data-smp=owner], body[data-job=logi][data-side=logi] .tabbar > .smp-nav[data-smp=logi] { display: grid !important; }
+  body[data-job=owner] .tabbar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body[data-job=logi] .tabbar, body[data-job=sales][data-side=sales] .tabbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tabbar > .smp-nav span { white-space: normal; line-height: 1.05; text-align: center; }
+}
+
+/* 6. Office to-do: the list. The money strips move to the Owner. */
+body[data-job=office] #ssm-strip, body[data-job=office] #ppl-band, body[data-job=office] .to-digest { display: none !important; }
+.smp-own { margin-top: 20px; display: grid; gap: 14px; }
+
+/* shared small pieces */
+.smp-tabs { margin: 0 0 14px; }
+.smp-strip { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; text-align: left; background: #fff; border: 1px solid #d5dbe5; border-radius: 14px; padding: 14px 18px; margin: 12px 0; font: inherit; cursor: pointer; color: #13213a; min-height: 56px; }
+.smp-strip strong { display: block; font-size: 17px; }
+.smp-strip small { display: block; color: #5a6575; font-size: 14px; margin-top: 2px; }
+.smp-strip b { font-size: 20px; }
+
+/* 8. order page */
+.od-grid.smp-onecol { grid-template-columns: 1fr !important; }
+body[data-job]:not([data-job=super]) #app > .ops-notes { margin-top: 18px; }
+
+/* 10. settings */
+.smp-setboxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 8px; }
+.smp-setbox { padding: 22px; }
+.smp-setbox h2 { font-size: 26px; margin: 0 0 8px; }
+.smp-setrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; background: none; border: 0; border-top: 1px solid #e3e8ef; padding: 12px 2px; font: inherit; text-align: left; cursor: pointer; color: #13213a; min-height: 48px; }
+.smp-setrow strong { display: block; font-size: 17px; }
+.smp-setrow small { display: block; color: #5a6575; font-size: 14px; }
+@media (max-width: 760px) { .smp-setboxes { grid-template-columns: 1fr; } }
+
+/* 11. reports */
+.smp-reptabs { align-items: flex-start; overflow: visible !important; flex-wrap: wrap; }
+.smp-reptabs .smp-big { font-size: 17px; padding: 13px 22px; }
+.smp-morewrap { position: relative; display: inline-block; }
+.smp-morelist { position: absolute; left: 0; top: calc(100% + 6px); z-index: 30; background: #fff; border: 1px solid #d5dbe5; border-radius: 12px; box-shadow: 0 12px 30px rgba(19, 33, 58, .16); padding: 8px; display: grid; gap: 4px; min-width: 230px; }
+.smp-morelist[hidden] { display: none; }
+.smp-morelist .chipbtn { width: 100%; text-align: left; justify-content: flex-start; border-radius: 8px; }
+@media (max-width: 760px) { .smp-reptabs .smp-big { font-size: 15px; padding: 11px 14px; } .smp-morelist { left: auto; right: 0; } }
+
+/* 15. service jobs */
+body[data-job=logi] #v2-repair-link, body[data-job=logi] #v2-repair-wait, body[data-job=logi] #v2-repair-done, body[data-job=logi][data-page=lg-service] #app > .grid2 { display: none !important; }
+
+/* 16. plant */
+.smp-plantbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 14px; }
+.smp-plantbar .smp-tabs { margin: 0; }
+.smp-seg { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.smp-seglabel { font-weight: 600; color: #4a5568; font-size: 14px; margin-right: 4px; }
+.smp-seg button { border: 1px solid #c8d0dc; background: #fff; color: #13213a; font: inherit; font-weight: 700; padding: 8px 14px; border-radius: 999px; cursor: pointer; min-height: 40px; }
+.smp-seg button[aria-pressed=true] { background: #13213a; color: #fff; border-color: #13213a; }
+
+/* 17. tables: search shows, the rest opens from Tools */
+.smp-toolsbtn { display: none; }
+body[data-job]:not([data-job=super]) .smp-toolsbtn { display: inline-flex; }
+body[data-job]:not([data-job=super]) .tbl-bar:not(.smp-toolsopen) [data-tbl=cols],
+body[data-job]:not([data-job=super]) .tbl-bar:not(.smp-toolsopen) .tbl-per,
+body[data-job]:not([data-job=super]) .tbl-bar:not(.smp-toolsopen) [data-tbl=export],
+body[data-job]:not([data-job=super]) .tbl-bar:not(.smp-toolsopen) [data-tbl=list-export] { display: none !important; }
+body[data-job]:not([data-job=super]) .tbl-bar.smp-toolsopen .smp-toolsbtn { background: #13213a; color: #fff; border-color: #13213a; }
+body[data-job]:not([data-job=super])[data-page=of-requests] .tbl-bar .tbl-seg { display: none !important; }
+/* in Table view the table has its own Tools button; the bar above it keeps only the List or Table switch */
+body[data-job]:not([data-job=super]) #tbl-listbar[data-mode=table] .smp-toolsbtn, body[data-job]:not([data-job=super]) #tbl-listbar[data-mode=table] [data-tbl=list-export] { display: none !important; }
