@@ -970,8 +970,8 @@ FT2_LOAD([
   { id: "w-month", jobs: ["owner"], n: true, name: "This month at a glance", about: "Leads, sales, customers and money for the month.", need: "Nothing.", done: "you can switch to last month and back, and find the daily digest.", keys: ["this month","dashboard","month at a glance","how are we doing","digest"], ch: [
     { id: "t-w-month-1", t: "This month (1 of 2)", start() { ft2Reset(); go("of-dash"); }, steps: [
       ft2Step("#app h1", "This month", "The month in a few numbers and two charts.", { why: "Knowing what a part of the screen is for makes every button in it easier to guess." }),
-      ft2Step(fB(/^This month/, "#app"), "This month · December 2026", "A tab. Press it to see only this group. A number beside it is how many are in the group.", { why: "Tabs split one long list into short ones, so you only read what you need." }),
-      ft2Step(fB(/^Last month/, "#app"), "Last month · November 2026", "A tab. Press it to see only this group. A number beside it is how many are in the group.", { why: "Tabs split one long list into short ones, so you only read what you need." }),
+      ft2Step(fB(/^This month/, "#app"), "This month", "A tab. Press it to see only this group. A number beside it is how many are in the group.", { why: "Tabs split one long list into short ones, so you only read what you need." }),
+      ft2Step(fB(/^Last month/, "#app"), "Last month", "A tab. Press it to see only this group. A number beside it is how many are in the group.", { why: "Tabs split one long list into short ones, so you only read what you need." }),
       ft2Step("#ppl-t-leads", "18 leads this month", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
       ft2Step("#ppl-t-sales", "$67,493 sales this month, before tax", "Press it to open “$67,493 sales this month, before tax”.", { why: "Knowing what a button does before you press it saves mistakes." }),
       ft2Step("#ppl-t-new", "7 new customers this month", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
@@ -1071,7 +1071,7 @@ FT2_LOAD([
     { id: "t-w-reports-10", t: "The Sales tax report", start() { ft2Reset(); go("of-reports"); }, steps: [
       ft2Step(fB(/^More/i, "#app"), "More", "Press More to see the other five reports.", { act: "press", why: "Knowing what a button does before you press it saves mistakes.", see: "The screen changes to show what you picked." }),
       ft2Step(fB(/^Sales tax/i, "#app"), "Sales tax", "Press Sales tax. Tax by state for the month.", { act: "press", why: "Knowing what a button does before you press it saves mistakes.", see: "The screen changes to show what you picked.", q: true }),
-      ft2Step("#v2-month", "Month", "A list to pick from. The choices are: December 2026. It is on “December 2026” now.", { why: "Picking from a list keeps everyone using the same words." }),
+      ft2Step("#v2-month", "Month", "A list to pick from. The choices are: the month. It is on “the month” now.", { why: "Picking from a list keeps everyone using the same words." }),
       ft2Step("#v2-noused", "Leave out used buildings", "A box to tick. It is not ticked now. Tick it to turn this on, untick it to turn it off.", { why: "A tick box is a plain yes or no. There is nothing to type." }),
       ft2Step(fB(/^Export/, "#app"), "Export", "Saves what you see on this list as a file you can open in a spreadsheet. Press it only when you mean it.", { stop: true, why: "This one changes real work, so Firefly lights it and leaves it alone." }),
       ft2Step("#rpt-taxq", "Find an order or a customer", "Type a word and only what matches stays. For practice, type “Avery”. The gray words show an example: “Order number or name”.", { act: "type", value: "Avery", why: "Searching is faster than scrolling through every row.", see: "Only the matching rows stay on the screen.", after: ft2Clear("#rpt-taxq") }),
@@ -1082,7 +1082,7 @@ FT2_LOAD([
     { id: "t-w-reports-11", t: "The Dealer commission report", start() { ft2Reset(); go("of-reports"); }, steps: [
       ft2Step(fB(/^More/i, "#app"), "More", "Press More to see the other five reports.", { act: "press", why: "Knowing what a button does before you press it saves mistakes.", see: "The screen changes to show what you picked." }),
       ft2Step(fB(/^Dealer commission/i, "#app"), "Dealer commission", "Press Dealer commission. What each lot earned, with a sheet to print.", { act: "press", why: "Knowing what a button does before you press it saves mistakes.", see: "The screen changes to show what you picked.", q: true }),
-      ft2Step("#v2-month", "Month", "A list to pick from. The choices are: December 2026. It is on “December 2026” now.", { why: "Picking from a list keeps everyone using the same words." }),
+      ft2Step("#v2-month", "Month", "A list to pick from. The choices are: the month. It is on “the month” now.", { why: "Picking from a list keeps everyone using the same words." }),
       ft2Step("#v2-rate", "Commission rate (%) Sample · to accept", "Type in this box: Commission rate (%) Sample · to accept.", { why: "Whoever opens this next reads what you put here." }),
       ft2Step(fB(/^Print all/, "#app"), "Print all", "Opens a page you can print. Press it only when you mean it.", { stop: true, why: "This one changes real work, so Firefly lights it and leaves it alone." }),
       ft2Step(fL("#app", "Search this list"), "Search this list", "Type a word and only what matches stays. For practice, type “Avery”. The gray words show an example: “Search this list”.", { act: "type", value: "Avery", why: "Searching is faster than scrolling through every row.", see: "Only the matching rows stay on the screen.", after: ft2Clear(fL("#app", "Search this list")) }),
@@ -1094,7 +1094,7 @@ FT2_LOAD([
       ft2Step(fB(/^More/i, "#app"), "More", "Press More to see the other five reports.", { act: "press", why: "Knowing what a button does before you press it saves mistakes.", see: "The screen changes to show what you picked." }),
       ft2Step(fB(/^Monthly, per dealer/i, "#app"), "Monthly, per dealer", "Press Monthly, per dealer. One lot’s sales for one month.", { act: "press", why: "Knowing what a button does before you press it saves mistakes.", see: "The screen changes to show what you picked.", q: true }),
       ft2Step("#v2-dealer-lot", "Lot (dealer)", "A list to pick from. The choices are: Boiling Springs · no orders, Brunswick · no orders, Conover · no orders, Conway, Cottageville · no orders, Florence, and more. It is on “Moncks Corner” now.", { why: "Picking from a list keeps everyone using the same words." }),
-      ft2Step("#v2-dealer-month", "Month", "A list to pick from. The choices are: December 2026. It is on “December 2026” now.", { why: "Picking from a list keeps everyone using the same words." }),
+      ft2Step("#v2-dealer-month", "Month", "A list to pick from. The choices are: the month. It is on “the month” now.", { why: "Picking from a list keeps everyone using the same words." }),
       ft2Step(fB(/^Print/, "#app"), "Print", "Opens a page you can print. Press it only when you mean it.", { stop: true, why: "This one changes real work, so Firefly lights it and leaves it alone." }),
       ft2Step("#v2-dealer-show", "Show this report to the dealer Off. Only the office sees it.", "A box to tick. It is not ticked now. Tick it to turn this on, untick it to turn it off.", { why: "A tick box is a plain yes or no. There is nothing to type." }),
     ] },
@@ -1834,7 +1834,7 @@ FT2_LOAD([
     ] },
     { id: "t-l-setup-10", t: "The calendar (2 of 2)", start() { ft2Reset(); go("lg-cal"); }, steps: [
       ft2Step(fB(/^Later/, "#app"), "Later", "Press it to open “Later”.", { why: "Knowing what a button does before you press it saves mistakes." }),
-      ft2Step(fB(/^AB Trailer [\d,.]+ Graniteville → West Union On th/, "#app"), "AB Trailer 2 Graniteville → West Union On the road Left 9:05", "Press it to open “AB Trailer 2 Graniteville → West Union On the road Left 9:05”.", { why: "Knowing what a button does before you press it saves mistakes." }),
+      ft2Step(fB(/^AB Trailer [\d,.]+ Graniteville → West Union On th/, "#app"), "AB Trailer 2 Graniteville → West Union On the road Left 9:16", "Press it to open “AB Trailer 2 Graniteville → West Union On the road Left 9:16”.", { why: "Knowing what a button does before you press it saves mistakes." }),
       ft2Step(fB(/^Every lot closed/, "#app"), "Every lot closed", "Press it to open “Every lot closed”.", { why: "Knowing what a button does before you press it saves mistakes." }),
       ft2Step(fB(/^AC Hauler A Lexington → Mocksville Scheduled/, "#app"), "AC Hauler A Lexington → Mocksville Scheduled Leaves 7:00 AM ", "Press it to open “AC Hauler A Lexington → Mocksville Scheduled Leaves 7:00 AM ”.", { why: "Knowing what a button does before you press it saves mistakes." }),
       ft2Step(fB(/^Move AC to another day/, "#app"), "Move AC to another day", "This does what it says: Move AC to another day. Press it only when you mean it.", { stop: true, why: "This one changes real work, so Firefly lights it and leaves it alone." }),
