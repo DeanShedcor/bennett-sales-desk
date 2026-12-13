@@ -94,6 +94,67 @@ const ft2Step = (sel, title, text, x = {}) => {
   return st;
 };
 
+/* ---------- practice: really press the buttons, then put every piece of sample data back ----------
+   ft2Hold() writes down every object the app keeps its data in (each one's own values, by reference),
+   plus what the browser has stored. ft2Release() makes each object exactly what it was. Objects made
+   while practising are simply dropped. */
+const FT2P = { snap: null };
+function ft2Hold() {
+  if (FT2P.snap) return;
+  const seen = new Map(), lets = [], stack = [];
+  const skip = (o) => o === null || typeof o !== 'object' || o === window || o === document || (typeof Node === 'function' && o instanceof Node) || o instanceof WeakMap || o instanceof WeakSet || o instanceof Promise || o instanceof RegExp || o instanceof Storage;
+  for (const n of FT2.stores || []) { let v; try { v = (0, eval)(n); } catch (e) { continue; } if (typeof v === 'function') continue; lets.push([n, v]); if (!skip(v)) stack.push(v); }
+  while (stack.length) {
+    const o = stack.pop();
+    if (seen.has(o)) continue;
+    let rec, kids;
+    try {
+      if (Array.isArray(o)) { rec = ['a', o.slice()]; kids = rec[1]; }
+      else if (o instanceof Date) { rec = ['d', o.getTime()]; kids = []; }
+      else if (o instanceof Set) { rec = ['s', [...o]]; kids = rec[1]; }
+      else if (o instanceof Map) { rec = ['m', [...o]]; kids = rec[1].flat(); }
+      else { const d = Object.getOwnPropertyDescriptors(o), c = {}; for (const k in d) if ('value' in d[k] && d[k].writable) c[k] = d[k].value; rec = ['o', c]; kids = Object.values(c); }
+    } catch (e) { continue; }
+    seen.set(o, rec);
+    for (const k of kids) if (!skip(k) && !seen.has(k)) stack.push(k);
+  }
+  const store = (st) => { const c = {}; try { for (let i = 0; i < st.length; i++) { const k = st.key(i); c[k] = st.getItem(k); } } catch (e) { /* private window */ } return c; };
+  FT2P.snap = { seen, lets, ls: store(localStorage), ss: store(sessionStorage) };
+}
+function ft2Release() {
+  const sn = FT2P.snap; FT2P.snap = null;
+  if (!sn) return false;
+  ftShut();
+  for (const [o, [k, v]] of sn.seen) {
+    try {
+      if (k === 'a') { o.length = 0; for (let i = 0; i < v.length; i++) o[i] = v[i]; }
+      else if (k === 'd') o.setTime(v);
+      else if (k === 's') { o.clear(); v.forEach((x) => o.add(x)); }
+      else if (k === 'm') { o.clear(); v.forEach(([a, b]) => o.set(a, b)); }
+      else { for (const key of Object.keys(o)) if (!(key in v)) { const d = Object.getOwnPropertyDescriptor(o, key); if (d && d.configurable && 'value' in d) delete o[key]; } for (const key in v) if (o[key] !== v[key]) o[key] = v[key]; }
+    } catch (e) { /* a frozen object cannot have changed */ }
+  }
+  for (const [n, v] of sn.lets) { try { if ((0, eval)(n) !== v) { window.__ft2v = v; (0, eval)(`${n} = window.__ft2v`); } } catch (e) { /* a const keeps its object, already restored above */ } }
+  delete window.__ft2v;
+  const back = (st, was) => { try { for (let i = st.length - 1; i >= 0; i--) { const k = st.key(i); if (!(k in was) && !/^firefly:/.test(k)) st.removeItem(k); } for (const k in was) if (!/^firefly:/.test(k) && st.getItem(k) !== was[k]) st.setItem(k, was[k]); } catch (e) { /* private window */ } };
+  back(localStorage, sn.ls); back(sessionStorage, sn.ss);
+  try { render(); } catch (e) { /* the screen will draw on the next press */ }
+  return true;
+}
+/* one number that changes if any piece of sample data changes */
+function ft2Digest() {
+  const seen = new WeakSet();
+  const rep = (k, v) => { if (typeof v === 'function' || (typeof Node === 'function' && v instanceof Node)) return undefined; if (v && typeof v === 'object') { if (seen.has(v)) return '~'; seen.add(v); if (v instanceof Set) return [...v]; if (v instanceof Map) return [...v]; } return v; };
+  let h = 5381, n = 0;
+  for (const name of ['S', 'LG', 'TA', 'AD', 'V2', 'LOTS', 'PLANTS', 'PLC', 'PR', 'TO', 'NTC', 'PPL', 'SSM', 'SSO', 'SSK', 'SRP', 'lots', 'leadData', 'Q']) {
+    let str = '';
+    try { const v = (0, eval)(name); if (name === 'S') { const { page, step, ...rest } = v; str = JSON.stringify(rest, rep); } else str = JSON.stringify(v, rep) || ''; } catch (e) { str = 'x'; }
+    n += str.length;
+    for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+  }
+  return h + ':' + n;
+}
+
 /* ---------- loading the words ---------- */
 function ft2Load(then) {
   if (FT2.state === 'ready') { if (then) then(); return; }
@@ -101,15 +162,15 @@ function ft2Load(then) {
   if (FT2.state === 'loading') return;
   FT2.state = 'loading';
   const s = document.createElement('script');
-  s.src = './firefly-lessons2.js?v=1';
+  s.src = './firefly-lessons2.js?v=2';
   s.onerror = () => { FT2.state = 'failed'; ffDraw(); };
   document.head.appendChild(s);
 }
-function FT2_LOAD(tuts) {
-  FT2.tuts = tuts;
+function FT2_LOAD(tuts, stores) {
+  FT2.tuts = tuts; FT2.stores = stores || [];
   for (const t of tuts) t.ch.forEach((c, i) => {
     c.tut = t.id; c.no = i;
-    FT_LESSONS.push({ id: c.id, tut: t.id, jobs: t.jobs, n: t.n, name: c.t, about: '', keys: [], page: null, start: () => { c.start(); ft2Replay(c.id); }, end: () => { ftShut(); }, steps: c.steps });
+    FT_LESSONS.push({ id: c.id, tut: t.id, jobs: t.jobs, n: t.n, name: c.t, about: '', keys: [], page: null, practice: !!c.practice, start: () => { ft2Hold(); c.start(); ft2Replay(c.id); }, end: () => { ftShut(); const put = ft2Release(); ft2Restore(); if (put) { try { render(); } catch (e) { /* draws on the next press */ } } if (put && c.practice && !FT.fast && typeof toast === 'function') toast('Practice only. I put everything back.'); }, steps: c.steps });
   });
   FT2.state = 'ready';
   (FT2.waiting || []).splice(0).forEach((f) => f());
@@ -218,6 +279,8 @@ const ft2NextCh = (t, job) => t.ch.find((c) => !FT.done[ft2Key(t, c, job)]) || t
     }
     return baseAsk(raw);
   };
+  /* the welcome box and the first-visit offer never sit over an open Firefly panel */
+  if (typeof ffDraw === 'function') { const baseDraw = ffDraw; ffDraw = function () { const r = baseDraw.apply(this, arguments); if (FF.open) { document.getElementById('ff-welcome')?.remove(); document.getElementById('ft-offer')?.remove(); } return r; }; }
   /* someone who stopped in the middle of a tutorial gets "Continue" back */
   try { if (FT.last && /^t-/.test(FT.last.id)) setTimeout(() => ft2Load(), 1200); } catch (e) { /* nothing kept */ }
 }
@@ -263,7 +326,7 @@ async function ft2Quiz(id) {
   const job = t.jobs.includes(ftJob()) ? ftJob() : t.jobs[0];
   if (job !== ftJob() && typeof smpSet === 'function') { FT2.back = FT2.back || ftJob(); smpSet(job); }
   const picks = [];
-  for (const c of t.ch) { const steps = ftSteps(ftLesson(c.id), 'new', job); const i = steps.findIndex((s) => s.q); if (i > -1) picks.push([c, i]); }
+  for (const c of t.ch) { if (c.practice) continue; const steps = ftSteps(ftLesson(c.id), 'new', job); const i = steps.findIndex((s) => s.q); if (i > -1) picks.push([c, i]); }
   const qs = picks.length > 3 ? [picks[0], picks[Math.floor(picks.length / 2)], picks[picks.length - 1]] : picks;
   FT2.quiz = { id, job, qs, n: 0, right: 0, tries: 0 };
   FF.open = false; ffDraw();
@@ -337,7 +400,7 @@ async function ft2SelfTest(jobs) {
     out.perJob[job] = { tuts: 0, parts: 0, steps: 0 };
     for (const t of ft2Mine(job, 'new')) {
       out.tuts++; out.perJob[job].tuts++;
-      const before = ft2Snap();
+      const before = ft2Snap() + ft2Digest();
       for (const c of t.ch) {
         const l = ftLesson(c.id), run = { id: l.id, mode: 'show', i: 0, steps: ftSteps(l, 'new', job), missing: [], paused: false, job };
         FT.run = run; ftShut();
@@ -347,7 +410,7 @@ async function ft2SelfTest(jobs) {
         out.parts++; out.steps += run.steps.length; out.perJob[job].parts++; out.perJob[job].steps += run.steps.length;
         run.missing.forEach((m) => out.missing.push(`${job} / ${t.name} / ${c.t} / ${m}`));
       }
-      if (ft2Snap() !== before) out.changed.push(`${job} / ${t.name}`);
+      if (ft2Snap() + ft2Digest() !== before) out.changed.push(`${job} / ${t.name}`);
     }
   }
   FT.fast = was.fast; FT.level = was.level; FT2.keep = false;

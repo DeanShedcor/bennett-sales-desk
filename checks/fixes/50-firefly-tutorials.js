@@ -36,18 +36,53 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
   ok('the short lessons from before are still listed under them', a.old >= 9, a.old);
   await shot(p, 'tutorial-list');
   await p.evaluate(() => { FT2.open['o-order'] = true; ffDraw(); });
-  const b = await p.evaluate(() => ({ parts: document.querySelectorAll('[data-ft2-tut="o-order"] .ft2-chs li').length, real: ft2Tut('o-order').ch.length, max: Math.max(...FT2.tuts.flatMap((t) => t.ch.map((c) => c.steps.length))), need: FT2.tuts.every((t) => t.need && t.done && t.about) }));
+  const b = await p.evaluate(() => ({ parts: document.querySelectorAll('[data-ft2-tut="o-order"] .ft2-chs li').length, real: ft2Tut('o-order').ch.length, max: Math.max(...FT2.tuts.flatMap((t) => t.ch.filter((c) => !c.practice).map((c) => c.steps.length))), need: FT2.tuts.every((t) => t.need && t.done && t.about) }));
   ok('a tutorial opens into its short parts, none longer than nine steps', b.parts === b.real && b.real >= 10 && b.max <= 9, b);
   ok('every tutorial says what you will need and when you are done', b.need);
   await shot(p, 'chapter-list');
   const sizes = await p.evaluate(() => Object.fromEntries(Object.keys(FT_COURSE_NAME).map((j) => [j, [ft2Mine(j).length, ft2Mine(j).reduce((n, t) => n + t.ch.length, 0), ft2Mine(j).reduce((n, t) => n + t.ch.reduce((m, c) => m + c.steps.length, 0), 0)]])));
   console.log('     tutorials, parts, steps per job: ' + JSON.stringify(sizes));
   ok('every job has thorough tutorials (Sales 250+, Office 200+, Owner 450+, Logistics 150+, Plant 120+, Driver 30+ steps)', sizes.sales[2] >= 250 && sizes.office[2] >= 200 && sizes.owner[2] >= 450 && sizes.logi[2] >= 150 && sizes.plant[2] >= 120 && sizes.driver[2] >= 30, sizes);
-  const words = await p.evaluate(() => { const all = FT2.tuts.flatMap((t) => t.ch.flatMap((c) => c.steps)); return { n: all.length, noTitle: all.filter((s) => !s.title || !s.base).length, acts: all.filter((s) => s.act && !s.stop).length, see: all.filter((s) => s.act && !s.stop && s.see).length, why: all.filter((s) => s.why).length, bad: all.filter((s) => s.act === 'press' && !s.stop && !s.do && /^(approve|confirm |send the|publish|delete|decline|turn this lot off|arrived|export|take it back|submit|save)/i.test(s.title)).map((s) => s.title), ssn: all.some((s) => /Social Security/.test(s.base + (s.why || ''))) }; });
+  const words = await p.evaluate(() => { const all = FT2.tuts.flatMap((t) => t.ch.filter((c) => !c.practice).flatMap((c) => c.steps)); return { n: all.length, noTitle: all.filter((s) => !s.title || !s.base).length, acts: all.filter((s) => s.act && !s.stop).length, see: all.filter((s) => s.act && !s.stop && s.see).length, why: all.filter((s) => s.why).length, bad: all.filter((s) => s.act === 'press' && !s.stop && !s.do && /^(approve|confirm |send the|publish|delete|decline|turn this lot off|arrived|export|take it back|submit|save)/i.test(s.title)).map((s) => s.title), ssn: all.some((s) => /Social Security/.test(s.base + (s.why || ''))) }; });
   ok('every step has a title and words; every step that does something says what you should see after', words.noTitle === 0 && words.acts === words.see && words.acts > 250, words);
   ok('nine steps in ten carry a “why” for someone new', words.why / words.n > 0.9, [words.why, words.n]);
   ok('no tutorial presses approve, confirm, send, publish, delete, record, export or Arrived', words.bad.length === 0, words.bad);
   ok('the rent-to-own part warns never to type a real license or Social Security number', words.ssn);
+  const sense = await p.evaluate(() => { const all = FT2.tuts.flatMap((t) => t.ch.flatMap((c) => c.steps.map((s) => ({ s, c, t })))); const say = (x) => `${x.t.id} / ${x.s.title}: ${x.s.base.slice(0, 60)}`;
+    const tabby = /^(To review|Approved|Delivered|Cancelled|On hold|Scheduled|Planned|Finished|To schedule|In progress|Waiting to confirm|Active|Expired|Drafts|Turned off|On the road)( \d+)?$/;
+    return { empty: all.filter((x) => /This does what it says|does one thing:/.test(x.s.base)).map(say), tabs: all.filter((x) => tabby.test(x.s.title) && (x.s.stop || /Says yes|Says no|Closes this box|Takes this off|Sends it/.test(x.s.base))).map(say), tabN: all.filter((x) => tabby.test(x.s.title)).length,
+      type: all.filter((x) => x.s.act === 'type').map((x) => { const v = x.s.value, l = x.s.title.toLowerCase(), b = x.s.box; const bad = (b === 'phone' || /phone/.test(l)) ? !/^\(\d{3}\) \d{3}-\d{4}$/.test(v) : (b === 'email' || /e-?mail/.test(l)) ? !/@/.test(v) : (b === 'number' || /\$|amount|price|percent|miles|how many/.test(l)) ? !/^\d+(\.\d+)?$/.test(v) : /zip/.test(l) ? !/^\d{5}$/.test(v) : /who the bill is from|company|vendor/.test(l) ? /note/i.test(v) : /name/.test(l) ? /note|^\d+$/i.test(v) : false; return bad ? say(x) + ' <- ' + v : null; }).filter(Boolean), typed: all.filter((x) => x.s.act === 'type').length }; });
+  ok('no step uses empty words (“This does what it says”)', sense.empty.length === 0, sense.empty.slice(0, 5));
+  ok(`a tab is taught as a tab, never as a button that approves, closes or sends (${sense.tabN} tab steps)`, sense.tabs.length === 0 && sense.tabN > 20, sense.tabs.slice(0, 5));
+  ok(`every sample Firefly types fits its box: phone, email, number, ZIP, name, company (${sense.typed} typed steps)`, sense.type.length === 0 && sense.typed > 80, sense.type.slice(0, 6));
+
+  /* A2. practice parts: really pressed, then put back exactly */
+  const prac = await p.evaluate(() => FT2.tuts.flatMap((t) => t.ch.filter((c) => c.practice).map((c) => [t.jobs[0], c.id, c.t, c.steps.filter((s) => s.act === 'press' && !s.stop).length])));
+  console.log('     practice parts: ' + prac.map((x) => x[2].replace('Practice: ', '')).join('; '));
+  ok('the jobs that change real work are taught as practice parts (ten or more), and each really presses its buttons', prac.length >= 10 && prac.every((x) => x[3] >= 1), prac.map((x) => [x[2], x[3]]));
+  const d0 = await p.evaluate(() => ft2Digest());
+  const pid = prac.find((x) => /clear the checks and approve/.test(x[2]))[1];
+  await p.evaluate((id) => { ffClose(); ftStart(id, 'show'); }, pid);
+  await p.waitForSelector('#ft-card'); await sleep(p, 500);
+  const pc = await p.evaluate(() => ({ card: document.getElementById('ft-card').innerText, name: FT.run && ftLesson(FT.run.id).name, held: !!FT2P.snap }));
+  ok('a practice part opens by saying it is practice and that everything is put back', /Practice only/i.test(pc.card) && /put every order, payment and building back/.test(pc.card) && pc.held && /Practice: clear the checks and approve/.test(pc.name), pc);
+  await shot(p, 'practice-start');
+  for (let i = 0; i < 5; i++) { await p.evaluate(() => ftNext()); await sleep(p, 900); }
+  const mid = await p.evaluate(() => ({ i: FT.run && FT.run.i, digest: ft2Digest(), toast: document.getElementById('toast')?.innerText || '', pill: document.querySelector('.pagehead, #app')?.innerText.slice(0, 200) }));
+  ok('in a practice part “Show me” really presses: the sample order really changes while the part runs', mid.digest !== d0, mid);
+  await shot(p, 'practice-pressed');
+  await p.evaluate(() => ftStop()); await sleep(p, 300);
+  const after = await p.evaluate(() => ({ digest: ft2Digest(), toast: document.getElementById('toast')?.innerText || '', held: !!FT2P.snap }));
+  ok('stopping a practice part halfway puts every piece of sample data back exactly', after.digest === d0 && !after.held, [d0, after.digest]);
+  ok('and it says so: “Practice only. I put everything back.”', /Practice only\. I put everything back\./.test(after.toast), after.toast);
+  await shot(p, 'practice-put-back');
+  const each = await p.evaluate(async (list) => { const out = []; FT.fast = true; for (const [job, id, name] of list) { if (job !== ftJob()) continue; const a = ft2Digest(); const l = ftLesson(id), run = { id, mode: 'show', i: 0, steps: ftSteps(l, 'new', job), missing: [], paused: false, job }; FT.run = run; l.start(); await ftLoop(run, 0); FT.run = null; if (ft2Digest() !== a) out.push(name); } FT.fast = false; return out; }, prac);
+  ok('every Office practice part, run to the end, leaves the sample data exactly as it found it', each.length === 0, each);
+  await p.evaluate(() => { ffWelcome(true); });
+  const w1 = await p.evaluate(() => !!document.getElementById('ff-welcome'));
+  await p.evaluate(() => { FF.view = 'catalog'; ffOpen(); });
+  ok('the welcome box never sits over the Lessons list', w1 && !(await p.evaluate(() => !!document.getElementById('ff-welcome'))));
+  await p.evaluate(() => ffClose());
 
   /* B. a part runs, types slowly, and the next part is offered; stopping remembers the place */
   await p.evaluate(() => { ffClose(); SMP.otab = 'money'; ft2Start('o-bills', 'show'); });
@@ -146,8 +181,8 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
     p = await open('super', phone, false);
     const t = await p.evaluate(() => ft2SelfTest());
     console.log(`     on ${name}: ${t.tuts} tutorial runs, ${t.parts} parts, ${t.steps} steps`);
-    ok(`on ${name}, every step of every tutorial finds its control (${t.steps} steps)`, t.missing.length === 0 && t.steps > (phone ? 1300 : 1500), t.missing.slice(0, 8));
-    ok(`on ${name}, every tutorial leaves orders, payments, lots, leads, notices and loads as it found them`, t.changed.length === 0, t.changed);
+    ok(`on ${name}, every step of every tutorial finds its control (${t.steps} steps)`, t.missing.length === 0 && t.steps > (phone ? 1400 : 1600), t.missing.slice(0, 8));
+    ok(`on ${name}, every tutorial leaves every piece of sample data exactly as it found it, practice parts included`, t.changed.length === 0, t.changed);
     ok(`on ${name}, nothing is left open and the page does not scroll sideways`, await p.evaluate(() => !document.querySelector('.modal') && !FT.run && document.documentElement.scrollWidth <= innerWidth + 1));
     await p.close();
   }
