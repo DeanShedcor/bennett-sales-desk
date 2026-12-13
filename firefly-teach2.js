@@ -162,7 +162,7 @@ function ft2Load(then) {
   if (FT2.state === 'loading') return;
   FT2.state = 'loading';
   const s = document.createElement('script');
-  s.src = './firefly-lessons2.js?v=2';
+  s.src = './firefly-lessons2.js?v=3';
   s.onerror = () => { FT2.state = 'failed'; ffDraw(); };
   document.head.appendChild(s);
 }
@@ -281,6 +281,8 @@ const ft2NextCh = (t, job) => t.ch.find((c) => !FT.done[ft2Key(t, c, job)]) || t
   };
   /* the welcome box and the first-visit offer never sit over an open Firefly panel */
   if (typeof ffDraw === 'function') { const baseDraw = ffDraw; ffDraw = function () { const r = baseDraw.apply(this, arguments); if (FF.open) { document.getElementById('ff-welcome')?.remove(); document.getElementById('ft-offer')?.remove(); } return r; }; }
+  /* ...also when the welcome arrives late, after the panel is already open */
+  if (typeof ffWelcome === 'function') { const baseW = ffWelcome; ffWelcome = function (force) { if (FF.open || FT.run || FT2.read || FT2.quiz) return; return baseW(force); }; }
   /* someone who stopped in the middle of a tutorial gets "Continue" back */
   try { if (FT.last && /^t-/.test(FT.last.id)) setTimeout(() => ft2Load(), 1200); } catch (e) { /* nothing kept */ }
 }

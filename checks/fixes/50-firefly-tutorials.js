@@ -51,7 +51,7 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
   const sense = await p.evaluate(() => { const all = FT2.tuts.flatMap((t) => t.ch.flatMap((c) => c.steps.map((s) => ({ s, c, t })))); const say = (x) => `${x.t.id} / ${x.s.title}: ${x.s.base.slice(0, 60)}`;
     const tabby = /^(To review|Approved|Delivered|Cancelled|On hold|Scheduled|Planned|Finished|To schedule|In progress|Waiting to confirm|Active|Expired|Drafts|Turned off|On the road)( \d+)?$/;
     return { empty: all.filter((x) => /This does what it says|does one thing:/.test(x.s.base)).map(say), tabs: all.filter((x) => tabby.test(x.s.title) && (x.s.stop || /Says yes|Says no|Closes this box|Takes this off|Sends it/.test(x.s.base))).map(say), tabN: all.filter((x) => tabby.test(x.s.title)).length,
-      type: all.filter((x) => x.s.act === 'type').map((x) => { const v = x.s.value, l = x.s.title.toLowerCase(), b = x.s.box; const bad = (b === 'phone' || /phone/.test(l)) ? !/^\(\d{3}\) \d{3}-\d{4}$/.test(v) : (b === 'email' || /e-?mail/.test(l)) ? !/@/.test(v) : (b === 'number' || /\$|amount|price|percent|miles|how many/.test(l)) ? !/^\d+(\.\d+)?$/.test(v) : /zip/.test(l) ? !/^\d{5}$/.test(v) : /who the bill is from|company|vendor/.test(l) ? /note/i.test(v) : /name/.test(l) ? /note|^\d+$/i.test(v) : false; return bad ? say(x) + ' <- ' + v : null; }).filter(Boolean), typed: all.filter((x) => x.s.act === 'type').length }; });
+      type: all.filter((x) => x.s.act === 'type').map((x) => { const v = x.s.value, l = x.s.title.toLowerCase(), b = x.s.box; const bad = (b === 'phone' || /phone/.test(l)) ? !/^\(\d{3}\) \d{3}-\d{4}$/.test(v) : (b === 'email' || /e-?mail/.test(l)) ? !/@/.test(v) : (b === 'number' || /\$|amount|price|percent|miles|how many/.test(l)) ? !/^\d+(\.\d+)?$/.test(v) : /zip/.test(l) ? !/^\d{5}$/.test(v) : /^search|search this|find the/.test(l) ? / /.test(v) : /who the bill is from|company|vendor/.test(l) ? /note/i.test(v) : /name/.test(l) ? /note|^\d+$/i.test(v) : false; return bad ? say(x) + ' <- ' + v : null; }).filter(Boolean), typed: all.filter((x) => x.s.act === 'type').length }; });
   ok('no step uses empty words (“This does what it says”)', sense.empty.length === 0, sense.empty.slice(0, 5));
   ok(`a tab is taught as a tab, never as a button that approves, closes or sends (${sense.tabN} tab steps)`, sense.tabs.length === 0 && sense.tabN > 20, sense.tabs.slice(0, 5));
   ok(`every sample Firefly types fits its box: phone, email, number, ZIP, name, company (${sense.typed} typed steps)`, sense.type.length === 0 && sense.typed > 80, sense.type.slice(0, 6));
@@ -80,6 +80,9 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
   ok('every Office practice part, run to the end, leaves the sample data exactly as it found it', each.length === 0, each);
   await p.evaluate(() => { ffWelcome(true); });
   const w1 = await p.evaluate(() => !!document.getElementById('ff-welcome'));
+  await p.evaluate(() => { FF.view = 'catalog'; ffOpen(); ffWelcome(true); });
+  ok('and a welcome that arrives late does not open over it', !(await p.evaluate(() => !!document.getElementById('ff-welcome'))));
+  await p.evaluate(() => ffClose());
   await p.evaluate(() => { FF.view = 'catalog'; ffOpen(); });
   ok('the welcome box never sits over the Lessons list', w1 && !(await p.evaluate(() => !!document.getElementById('ff-welcome'))));
   await p.evaluate(() => ffClose());

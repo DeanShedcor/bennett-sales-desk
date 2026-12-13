@@ -52,6 +52,7 @@ const gWhy = (lab, kind, el) => (kind === 'btn' ? [0, gBtnWhy(lab, el)] : G_WHY.
 function gSample(el, lab) {
   const t = (el.type || '').toLowerCase(), l = (lab + ' ' + (el.placeholder || '') + ' ' + (el.name || '')).toLowerCase(), ph = (el.placeholder || '').replace(/^(example|e\.g\.)[:,]?\s*/i, '');
   if (/ssn|social|licen[sc]e|password|card number|routing|account number/.test(l)) return null;
+  if (t === 'search' || /^search|search |^find |look up/.test(l)) return 'Avery';
   if (t === 'tel' || /phone/.test(l)) return '(843) 555-0100';
   if (t === 'email' || /e-?mail/.test(l)) return 'sam@example.com';
   if (/zip/.test(l)) return '29461';
