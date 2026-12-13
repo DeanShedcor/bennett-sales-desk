@@ -5,7 +5,7 @@
    - Files with a version tag (app.css?v=18): the kept copy first. A changed file gets a new tag in
      index.html, so an old copy can never stand in for a new one.
    Nothing here saves any order or customer; the preview still keeps nothing between visits. */
-const KEEP = 'bennett-app-32';
+const KEEP = 'bennett-app-33';
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -14,6 +14,7 @@ self.addEventListener('install', (event) => {
     await cache.put('./index.html', page.clone());
     const html = await page.text();
     const files = [...new Set([...html.matchAll(/(?:src|href)="(\.\/[^"#]+)"/g)].map((m) => m[1]))];
+    files.push('./firefly-lessons2.js?v=1'); /* Firefly's tutorials: fetched by the page only when Lessons is opened, kept here for offline */
     await Promise.all(files.map((f) => cache.add(f).catch(() => {})));
     await self.skipWaiting();
   })());

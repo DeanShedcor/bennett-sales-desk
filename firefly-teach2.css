@@ -1,0 +1,24 @@
+/* firefly-teach2.css: the step-by-step tutorials, the written steps and the end check. */
+.ft2-tut{border-top:1px solid #e3e8ef;padding:10px 0;display:block!important}
+.ft2-head{display:block;width:100%;text-align:left;background:none;border:0;padding:0 0 6px;font:inherit;cursor:pointer;color:inherit}
+.ft2-head b{display:block;font-size:15px}.ft2-head small{display:block;color:#5b6676;font-size:12.5px;line-height:1.35;margin-top:2px}
+.ft2-head[aria-expanded=true] b::after{content:" ▾";color:#8a5200}.ft2-head[aria-expanded=false] b::after{content:" ▸";color:#8a5200}
+.ft2-tut.done .ft2-head b{color:#1d6b3a}
+.ft2-tut .ft-two{display:flex;flex-wrap:wrap;gap:6px}
+.ft2-chs{margin:8px 0 0;padding-left:22px;font-size:13.5px}.ft2-chs li{margin:3px 0}.ft2-chs li.done{color:#1d6b3a}
+.ft2-chs button{background:none;border:0;padding:0;font:inherit;color:#1c4f8a;text-decoration:underline;cursor:pointer;text-align:left}
+.ft2-chs small{color:#5b6676;margin-left:6px}
+#ft2-read{position:fixed;inset:0;z-index:6000;background:#eef1f5;overflow:auto}
+.ft2-bar{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#13213a;color:#fff;padding:10px 16px;z-index:1}
+.ft2-page{max-width:760px;margin:0 auto;padding:24px 18px 60px;background:#fff;min-height:100%}
+.ft2-page h1{font-size:30px;margin:0 0 6px}.ft2-doc{padding-top:14px;border-top:2px solid #13213a;margin-top:22px}.ft2-doc:first-child{border-top:0;margin-top:0}
+.ft2-doc h2{font-size:24px;margin:0 0 4px}.ft2-doc h3{font-size:17px;margin:18px 0 6px;color:#8a5200}.ft2-lede{color:#4a5568;margin:0 0 10px}
+.ft2-doc ol{margin:0;padding-left:26px}.ft2-doc li{margin:0 0 8px;line-height:1.45}.ft2-doc li small{display:block;color:#5b6676;font-size:13px}
+.ft2-toc{columns:2;font-size:14px;padding-left:22px}
+body[data-ft2-read]{overflow:hidden}
+#ft2-quiz{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(420px,calc(100vw - 20px));background:#13213a;color:#fff;border-radius:14px;padding:14px 16px;z-index:5500;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#ft2-quiz.good{background:#1d6b3a}#ft2-quiz small{display:block;color:#f5a81c;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px}
+#ft2-quiz b{display:block;font-size:17px;margin:4px 0}.ft2-hint{margin:6px 0 0;color:#ffe9b8;font-size:14px}#ft2-quiz .ff-row{margin-top:10px;display:flex;gap:8px}
+#ft2-quiz .ff-btn{background:transparent;color:#fff;border:1px solid #6b7a94;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+.ft2-here{outline:4px solid #f5a81c!important;outline-offset:3px;border-radius:6px}
+@media print{body[data-ft2-read]>*:not(#ft2-read){display:none!important}body[data-ft2-read]{overflow:visible}#ft2-read{position:static;background:#fff;overflow:visible}.ft2-bar{display:none!important}.ft2-page{max-width:none;padding:0}.ft2-doc{break-before:page}.ft2-doc:first-of-type{break-before:auto}.ft2-doc li{break-inside:avoid}}
