@@ -206,9 +206,9 @@ const ft2NextCh = (t, job) => t.ch.find((c) => !FT.done[ft2Key(t, c, job)]) || t
     if (FT_REAL && q.length > 3 && FT2.state !== 'ready' && /how|where|show|walk|teach|learn|step|tutorial/.test(q)) { ft2Load(() => ffAsk(raw)); return; }
     if (FT_REAL && q && FT2.state === 'ready') {
       const jobs = ftJobsShown();
-      const best = FT2.tuts.filter((t) => jobs.some((j) => t.jobs.includes(j))).map((t) => [t, t.keys.filter((k) => q.includes(k)).reduce((n, k) => n + k.length, 0)]).filter(([, n]) => n).sort((a, b) => b[1] - a[1])[0];
-      const shortBest = FT_LESSONS.filter((l) => !l.tut && jobs.some((j) => l.jobs.includes(j))).map((l) => l.keys.filter((k) => q.includes(k)).reduce((n, k) => n + k.length, 0)).sort((a, b) => b - a)[0] || 0;
-      if (best && best[1] >= shortBest) {
+      const best = FT2.tuts.filter((t) => jobs.some((j) => t.jobs.includes(j))).map((t) => [t, Math.max(0, ...t.keys.filter((k) => q.includes(k)).map((k) => k.length))]).filter(([, n]) => n).sort((a, b) => b[1] - a[1])[0];
+      const shortBest = Math.max(0, ...FT_LESSONS.filter((l) => !l.tut && jobs.some((j) => l.jobs.includes(j))).flatMap((l) => l.keys.filter((k) => q.includes(k)).map((k) => k.length)));
+      if (best && best[1] > shortBest) {
         const t = best[0];
         FF.q = String(raw).trim(); FF.view = 'main'; FF.open = true;
         if (/walk me through|show me/.test(q)) return ft2Start(t.id, 'show');

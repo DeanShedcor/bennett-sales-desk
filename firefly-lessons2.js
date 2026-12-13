@@ -318,7 +318,7 @@ FT2_LOAD([
       ft2Step(fB(/^\+/, "#app"), "+", "Press it to open “+”.", { why: "Knowing what a button does before you press it saves mistakes." }),
       ft2Step(fB(/^Inside \/ outside/, "#app"), "Inside / outside", "Press it to open “Inside / outside”.", { why: "Knowing what a button does before you press it saves mistakes." }),
       ft2Step(fB(/^Top \/ angle/, "#app"), "Top / angle", "Press it to open “Top / angle”.", { why: "Knowing what a button does before you press it saves mistakes." }),
-      ft2Step(fB(/^LP Smart Side LP [\d,.]+\/[\d,.]+" [\d,.]+" OC Groove · Basic, /, "#app"), "LP Smart Side LP 3/8\" 8\" OC Groove · Basic, or Classic with ", "Press it to open “LP Smart Side LP 3/8\" 8\" OC Groove · Basic, or Classic with ”.", { why: "Knowing what a button does before you press it saves mistakes." }),
+      ft2Step(fB(/^LP Smart Side LP [\d,.]+\/[\d,.]+" [\d,.]+" OC Groove/, "#app"), "LP Smart Side LP 3/8\" 8\" OC Groove · Basic, or Classic with ", "Press it to open “LP Smart Side LP 3/8\" 8\" OC Groove · Basic, or Classic with ”.", { why: "Knowing what a button does before you press it saves mistakes." }),
       ft2Step("#techshield", "Add TechShield heat barrier (comes with thicker 7/16\" siding", "A box to tick. It is not ticked now. Tick it to turn this on, untick it to turn it off.", { why: "A tick box is a plain yes or no. There is nothing to type." }),
     ] },
     { id: "t-s-custom-12", t: "Design step 6: Extras (1 of 2)", start() { ft2Reset(); go('home'); begin('custom'); goStep(5); }, steps: [
@@ -641,11 +641,11 @@ FT2_LOAD([
       ft2Step(fL("#app", "Search the buildings"), "Search the buildings", "Type a word and only what matches stays. For practice, type “Avery”. The gray words show an example: “Search a size, color or option”.", { act: "type", value: "Avery", why: "Searching is faster than scrolling through every row.", see: "Only the matching rows stay on the screen.", after: ft2Clear(fL("#app", "Search the buildings")) }),
     ] },
     { id: "t-s-perf-2", t: "What sells, what sits (2 of 2)", start() { ft2Reset(); go("performance"); }, steps: [
-      ft2Step(fB(/^[\d,.]+x[\d,.]+ Lofted · \$[\d,.]+\.[\d,.]+ Basic groove · Clay/, "#app"), "10x16 Lofted · $6,018.00 Basic groove · Clay · 1 Standard wi", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
-      ft2Step(fB(/^[\d,.]+x[\d,.]+ Utility · \$[\d,.]+\.[\d,.]+ Basic groove · Blu/, "#app"), "10x16 Utility · $5,464.00 Basic groove · Blue · 0 Standard w", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
+      ft2Step(fB(/^[\d,.]+x[\d,.]+ Lofted/, "#app"), "10x16 Lofted · $6,018.00 Basic groove · Clay · 1 Standard wi", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
+      ft2Step(fB(/^[\d,.]+x[\d,.]+ Utility/, "#app"), "10x16 Utility · $5,464.00 Basic groove · Blue · 0 Standard w", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
       ft2Step(fB(/^[\d,.]+x[\d,.]+ Utility · \$[\d,.]+\.[\d,.]+ Lap · Sage · [\d,.]+ Ins/, "#app"), "10x20 Utility · $7,600.00 Lap · Sage · 2 Insulated window; W", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
-      ft2Step(fB(/^[\d,.]+x[\d,.]+ Greenhouse · \$[\d,.]+\.[\d,.]+ Basic groove · /, "#app"), "10x16 Greenhouse · $8,200.00 Basic groove · Sage · Greenhous", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
-      ft2Step(fB(/^[\d,.]+x[\d,.]+ Silver Bullet · \$[\d,.]+\.[\d,.]+ Metal · Slat/, "#app"), "10x16 Silver Bullet · $4,900.00 Metal · Slate · Metal packag", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
+      ft2Step(fB(/^[\d,.]+x[\d,.]+ Greenhouse/, "#app"), "10x16 Greenhouse · $8,200.00 Basic groove · Sage · Greenhous", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
+      ft2Step(fB(/^[\d,.]+x[\d,.]+ Silver Bullet/, "#app"), "10x16 Silver Bullet · $4,900.00 Metal · Slate · Metal packag", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
     ] },
   ] },
   { id: "o-todo", jobs: ["office"], n: false, name: "Your to-do list", about: "What needs the office today, oldest first.", need: "Nothing.", done: "you can find the next order to review and the payments waiting on you.", keys: ["to do","to-do","what needs the office","review the next order","office home"], ch: [
@@ -749,11 +749,11 @@ FT2_LOAD([
     ] },
     { id: "t-o-order-10", t: "Add a delivery charge (1 of 2)", start() { ft2Reset(); ofOpen('AA-20411'); smpOtab('order'); smpOtab('money'); }, steps: [
       ft2Step(fB(/^Add a delivery charge/i, "#app"), "Add a delivery charge", "Press “Add a delivery charge”.", { act: "press", why: "Knowing what a button does before you press it saves mistakes.", see: "A box opens: “Add a delivery charge”.", q: true }),
-      ft2Step(fB(/^Extra row of blocks \([\d,.]+ runners\) · \$[\d,.]+\.[\d,.]+/, ".modal"), "Extra row of blocks (2 runners) · $75.00", "Press it to open “Extra row of blocks (2 runners) · $75.00”.", { why: "Knowing what a button does before you press it saves mistakes." }),
-      ft2Step(fB(/^Anchor · \$[\d,.]+\.[\d,.]+/, ".modal"), "Anchor · $100.00", "Press it to open “Anchor · $100.00”.", { why: "Knowing what a button does before you press it saves mistakes." }),
-      ft2Step(fB(/^[\d,.]+ in pier set, building up to [\d,.]+ ft · \$[\d,.]+\./, ".modal"), "16 in pier set, building up to 32 ft · $750.00", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
-      ft2Step(fB(/^[\d,.]+ in pier set, building over [\d,.]+ ft · \$[\d,.]+/, ".modal"), "16 in pier set, building over 32 ft · $1,200.00", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
-      ft2Step(fB(/^Return trip fee · \$[\d,.]+\.[\d,.]+/, ".modal"), "Return trip fee · $250.00", "Press it to open “Return trip fee · $250.00”.", { why: "Knowing what a button does before you press it saves mistakes." }),
+      ft2Step(fB(/^Extra row of blocks \([\d,.]+ runners\)/, ".modal"), "Extra row of blocks (2 runners) · $75.00", "Press it to open “Extra row of blocks (2 runners) · $75.00”.", { why: "Knowing what a button does before you press it saves mistakes." }),
+      ft2Step(fB(/^Anchor/, ".modal"), "Anchor · $100.00", "Press it to open “Anchor · $100.00”.", { why: "Knowing what a button does before you press it saves mistakes." }),
+      ft2Step(fB(/^[\d,.]+ in pier set, building up to [\d,.]+ ft/, ".modal"), "16 in pier set, building up to 32 ft · $750.00", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
+      ft2Step(fB(/^[\d,.]+ in pier set, building over [\d,.]+ ft/, ".modal"), "16 in pier set, building over 32 ft · $1,200.00", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
+      ft2Step(fB(/^Return trip fee/, ".modal"), "Return trip fee · $250.00", "Press it to open “Return trip fee · $250.00”.", { why: "Knowing what a button does before you press it saves mistakes." }),
     ] },
     { id: "t-o-order-11", t: "Add a delivery charge (2 of 2)", start() { ft2Reset(); ofOpen('AA-20411'); smpOtab('order'); smpOtab('money'); ft2Pre([fB(/^Add a delivery charge/i, "#app")]); }, steps: [
       ft2Step("#of-fee-name", "What it is for", "Type in this box: What it is for. For practice, type “A sample note”.", { act: "type", value: "A sample note", why: "The next person only knows what you write here.", see: "The words show in the box. Nothing is saved yet." }),
@@ -778,7 +778,7 @@ FT2_LOAD([
       ft2Step("#sso-crew-paint", "crew-paint", "A list to pick from. The choices are: Nobody yet, Bo Tillman, Ivy Marsh. It is on “Bo Tillman” now.", { why: "Picking from a list keeps everyone using the same words." }),
       ft2Step("#sso-crew-roof", "crew-roof", "A list to pick from. The choices are: Nobody yet, Gus Ferro, Lena Park. It is on “Lena Park” now.", { why: "Picking from a list keeps everyone using the same words." }),
       ft2Step("#so2-3d-open", "3D view", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
-      ft2Step(fB(/^Sample picture · Front/, "#app"), "Sample picture · Front", "Press it to open “Sample picture · Front”.", { why: "Knowing what a button does before you press it saves mistakes." }),
+      ft2Step(fB(/^Sample picture/, "#app"), "Sample picture · Front", "Press it to open “Sample picture · Front”.", { why: "Knowing what a button does before you press it saves mistakes." }),
       ft2Step(fB(/^→/, "#app"), "→", "Press it to open “→”.", { why: "Knowing what a button does before you press it saves mistakes." }),
       ft2Step(fB(/^Turn/, "#app"), "Turn", "Press it to open “Turn”.", { why: "Knowing what a button does before you press it saves mistakes." }),
       ft2Step(fB(/^Delete/, "#app"), "Delete", "This does what it says: Delete. Press it only when you mean it.", { stop: true, why: "This one changes real work, so Firefly lights it and leaves it alone." }),
@@ -861,7 +861,7 @@ FT2_LOAD([
     { id: "t-o-pay-1", t: "Payments", start() { ft2Reset(); go("of-pay"); }, steps: [
       ft2Step("#app h1", "Payments", "Payments waiting for you to say the money really arrived.", { why: "Knowing what a part of the screen is for makes every button in it easier to guess." }),
       ft2Step(fB(/^[\d,.]+ payments to confirm/, "#app"), "2 payments to confirm", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
-      ft2Step(fB(/^[\d,.]+ balances due · \$[\d,.]+\.[\d,.]+/, "#app"), "4 balances due · $24,422.60", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
+      ft2Step(fB(/^[\d,.]+ balances due/, "#app"), "4 balances due · $24,422.60", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
       ft2Step(fB(/^[\d,.]+ refunds to settle/, "#app"), "0 refunds to settle", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
       ft2Step(fL("#app", "Search customer, order or lot"), "Search customer, order or lot", "Type a word and only what matches stays. For practice, type “Avery”. The gray words show an example: “Search customer, order or lot”.", { act: "type", value: "Avery", why: "Searching is faster than scrolling through every row.", see: "Only the matching rows stay on the screen.", after: ft2Clear(fL("#app", "Search customer, order or lot")) }),
       ft2Step(fL("#app", "Lot"), "Lot", "A list to pick from. The choices are: All 22 lots, Boiling Springs, SC, Brunswick, GA, Conover, NC, Conway, SC, Cottageville, SC, and more. It is on “All 22 lots” now.", { why: "Picking from a list keeps everyone using the same words." }),
@@ -897,7 +897,7 @@ FT2_LOAD([
       ft2Step(fB(/^Tools/, "#app"), "Tools", "Opens Columns, Rows on a page and Export for this list.", { why: "It only changes how the list looks, never what is in it." }),
       ft2Step(fB(/^List/, "#app"), "List", "Shows this as a plain list of cards.", { why: "It only changes how the list looks, never what is in it." }),
       ft2Step(fB(/^Table/, "#app"), "Table", "Shows this list as rows and columns you can sort.", { why: "It only changes how the list looks, never what is in it." }),
-      ft2Step(fB(/^Confirm · to the plant/, "#app"), "Confirm · to the plant", "Says this is right, so it can move on. Press it only when you mean it.", { stop: true, why: "This one changes real work, so Firefly lights it and leaves it alone." }),
+      ft2Step(fB(/^Confirm/, "#app"), "Confirm · to the plant", "Says this is right, so it can move on. Press it only when you mean it.", { stop: true, why: "This one changes real work, so Firefly lights it and leaves it alone." }),
       ft2Step(fB(/^Edit/, "#app"), "Edit", "Opens this so you can change it.", { why: "Knowing what a button does before you press it saves mistakes." }),
     ] },
     { id: "t-o-req-4", t: "Stock orders (3 of 3)", start() { ft2Reset(); go("of-requests"); ft2Pre([fB(/^Stock orders/i, "#app")]); }, steps: [
@@ -970,8 +970,8 @@ FT2_LOAD([
   { id: "w-month", jobs: ["owner"], n: true, name: "This month at a glance", about: "Leads, sales, customers and money for the month.", need: "Nothing.", done: "you can switch to last month and back, and find the daily digest.", keys: ["this month","dashboard","month at a glance","how are we doing","digest"], ch: [
     { id: "t-w-month-1", t: "This month (1 of 2)", start() { ft2Reset(); go("of-dash"); }, steps: [
       ft2Step("#app h1", "This month", "The month in a few numbers and two charts.", { why: "Knowing what a part of the screen is for makes every button in it easier to guess." }),
-      ft2Step(fB(/^This month · December [\d,.]+/, "#app"), "This month · December 2026", "A tab. Press it to see only this group. A number beside it is how many are in the group.", { why: "Tabs split one long list into short ones, so you only read what you need." }),
-      ft2Step(fB(/^Last month · November [\d,.]+/, "#app"), "Last month · November 2026", "A tab. Press it to see only this group. A number beside it is how many are in the group.", { why: "Tabs split one long list into short ones, so you only read what you need." }),
+      ft2Step(fB(/^This month/, "#app"), "This month · December 2026", "A tab. Press it to see only this group. A number beside it is how many are in the group.", { why: "Tabs split one long list into short ones, so you only read what you need." }),
+      ft2Step(fB(/^Last month/, "#app"), "Last month · November 2026", "A tab. Press it to see only this group. A number beside it is how many are in the group.", { why: "Tabs split one long list into short ones, so you only read what you need." }),
       ft2Step("#ppl-t-leads", "18 leads this month", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
       ft2Step("#ppl-t-sales", "$67,493 sales this month, before tax", "Press it to open “$67,493 sales this month, before tax”.", { why: "Knowing what a button does before you press it saves mistakes." }),
       ft2Step("#ppl-t-new", "7 new customers this month", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
@@ -981,7 +981,7 @@ FT2_LOAD([
       ft2Step(fL("#app", "Search this list"), "Search this list", "Type a word and only what matches stays. For practice, type “Avery”. The gray words show an example: “Search this list”.", { act: "type", value: "Avery", why: "Searching is faster than scrolling through every row.", see: "Only the matching rows stay on the screen.", after: ft2Clear(fL("#app", "Search this list")) }),
       ft2Step(fB(/^Tools/, "#app"), "Tools", "Opens Columns, Rows on a page and Export for this list.", { why: "It only changes how the list looks, never what is in it." }),
       ft2Step(fB(/^LUG-[\d,.]+/, "#app"), "LUG-0320", "Press it to open “LUG-0320”.", { why: "Knowing what a button does before you press it saves mistakes." }),
-      ft2Step(fB(/^Daily ownership digest — Friday, Dec [\d,.]+ What/, "#app"), "Daily ownership digest — Friday, Dec 11 What the owners are ", "Press it to open “Daily ownership digest — Friday, Dec 11 What the owners are ”.", { why: "Knowing what a button does before you press it saves mistakes." }),
+      ft2Step(fB(/^Daily ownership digest/, "#app"), "Daily ownership digest", "Press it to open “Daily ownership digest”.", { why: "Knowing what a button does before you press it saves mistakes." }),
     ] },
   ] },
   { id: "w-reports", jobs: ["owner"], n: true, name: "The nine reports", about: "Each report, with its pick lists, charts, columns and Export.", need: "Nothing.", done: "you can open any of the nine reports and narrow it down.", keys: ["report","reports","sales report","sales tax","commission","payments report","stock report","plant report","deliveries report","lot totals","monthly per dealer"], ch: [
@@ -1466,7 +1466,7 @@ FT2_LOAD([
       ft2Step(fL("#app", "Search this list"), "Search this list", "Type a word and only what matches stays. For practice, type “Avery”. The gray words show an example: “Search this list”.", { act: "type", value: "Avery", why: "Searching is faster than scrolling through every row.", see: "Only the matching rows stay on the screen.", after: ft2Clear(fL("#app", "Search this list")) }),
       ft2Step(fB(/^Tools/, "#app"), "Tools", "Opens Columns, Rows on a page and Export for this list.", { why: "It only changes how the list looks, never what is in it." }),
       ft2Step(fB(/^Next/, "#app"), "Next", "Moves to the page of rows before or after this one.", { why: "Knowing what a button does before you press it saves mistakes." }),
-      ft2Step(fB(/^Alex Morgan/, "#app"), "Alex Morgan", "Press it to open “Alex Morgan”.", { why: "Knowing what a button does before you press it saves mistakes." }),
+      ft2Step(fB(/^Ivy Abbott/, "#app"), "Ivy Abbott", "Press it to open “Ivy Abbott”.", { why: "Knowing what a button does before you press it saves mistakes." }),
     ] },
     { id: "t-w-leads-3", t: "Add a lead (1 of 2)", start() { ft2Reset(); go("of-leads"); }, steps: [
       ft2Step(fB(/^Add a lead$/i, "#app"), "Add a lead", "Press “Add a lead”.", { act: "press", why: "Knowing what a button does before you press it saves mistakes.", see: "A box opens: “Add a lead”.", q: true }),
@@ -1484,7 +1484,7 @@ FT2_LOAD([
       ft2Step(fAny(fM(/^(Close|Cancel|Not now|Done)/), ".modal button"), "Close the box", "Press Close. Nothing you typed is saved.", { act: "press", why: "Closing is always safe. It never saves.", see: "The box closes and the screen is as it was.", do: ftShut }),
     ] },
     { id: "t-w-leads-5", t: "Open a lead", start() { ft2Reset(); go("of-leads"); }, steps: [
-      ft2Step("#app [data-lead]", "A lead’s name", "Press a name to open that person.", { act: "press", why: "Knowing what a button does before you press it saves mistakes.", see: "A box opens: “Alex Morgan”.", q: true }),
+      ft2Step("#app [data-lead]", "A lead’s name", "Press a name to open that person.", { act: "press", why: "Knowing what a button does before you press it saves mistakes.", see: "A box opens: “Ivy Abbott”.", q: true }),
       ft2Step("#ssl-box-st", "Where it stands", "A list to pick from. The choices are: New, Talked to, Quote sent, Bought, Not buying. It is on “New” now.", { why: "Picking from a list keeps everyone using the same words." }),
       ft2Step(fB(/^Edit/, ".modal"), "Edit", "Opens this so you can change it.", { why: "Knowing what a button does before you press it saves mistakes." }),
       ft2Step(fAny(fM(/^(Close|Cancel|Not now|Done)/), ".modal button"), "Close the box", "Press Close. Nothing you typed is saved.", { act: "press", why: "Closing is always safe. It never saves.", see: "The box closes and the screen is as it was.", do: ftShut }),
@@ -1746,13 +1746,13 @@ FT2_LOAD([
       ft2Step(fB(/^Open/, "#app"), "Open", "Opens it.", { why: "Knowing what a button does before you press it saves mistakes." }),
     ] },
     { id: "t-l-dispatch-6", t: "One load’s page", start() { ft2Reset(); go("lg-loads"); }, steps: [
-      ft2Step(fB(/^Open$/i, "#app"), "Open", "Press Open on a load.", { act: "press", why: "Knowing what a button does before you press it saves mistakes.", see: "The “Load AC” screen opens.", q: true }),
+      ft2Step(fB(/^Open$/i, "#app"), "Open", "Press Open on a load.", { act: "press", why: "Knowing what a button does before you press it saves mistakes.", see: "The “Delivery H12” screen opens.", q: true }),
       ft2Step(fB(/^Loads/, "#app"), "Loads", "Press it to open “Loads”.", { why: "Knowing what a button does before you press it saves mistakes.", wide: true }),
-      ft2Step(fL("#app", "Trailer"), "Trailer", "A list to pick from. The choices are: Choose a trailer, Trailer 1 · 40 ft · plant hauls · tight, check first, Trailer 2 · 40 ft · plant hauls · tight, check first, Trailer 3 · 36 ft · will not fit, Trailer 4 · 30 ft · home deliveries · will not fit, Hauler A · 40 ft · plant hauls · tight, check first, and more. It is on “Hauler A · 40 ft · plant hauls · tight, check first” now.", { why: "Picking from a list keeps everyone using the same words." }),
+      ft2Step(fL("#app", "Trailer"), "Trailer", "A list to pick from. The choices are: Choose a trailer, Trailer 1 · 40 ft · plant hauls · tight, check first, Trailer 2 · 40 ft · plant hauls · tight, check first, Trailer 3 · 36 ft · fits, Trailer 4 · 30 ft · home deliveries · fits, Hauler A · 40 ft · plant hauls · tight, check first, and more. It is on “Trailer 4 · 30 ft · home deliveries · fits” now.", { why: "Picking from a list keeps everyone using the same words." }),
       ft2Step(fL("#app", "Driver"), "Driver", "Type in this box: Driver. The gray words show an example: “Made-up name in this preview”.", { why: "Whoever opens this next reads what you put here." }),
       ft2Step(fL("#app", "Day"), "Day", "Press it and pick the day from the small calendar.", { why: "The day decides where it shows on lists and reports." }),
-      ft2Step(fL("#app", "Time"), "Time", "A list to pick from. The choices are: Date only, Morning, Afternoon, Specific window, Specific time. It is on “Date only” now.", { why: "Picking from a list keeps everyone using the same words." }),
-      ft2Step(fB(/^Which trailers fit this load [\d,.]+ fit · [\d,.]+ tight/, "#app"), "Which trailers fit this load 0 fit · 3 tight · 3 will not fi", "Press it to open “Which trailers fit this load 0 fit · 3 tight · 3 will not fi”.", { why: "Knowing what a button does before you press it saves mistakes." }),
+      ft2Step(fL("#app", "Time"), "Time", "A list to pick from. The choices are: Date only, Morning, Afternoon, Specific window, Specific time. It is on “Afternoon” now.", { why: "Picking from a list keeps everyone using the same words." }),
+      ft2Step(fB(/^Which trailers fit this load [\d,.]+ fit/, "#app"), "Which trailers fit this load 3 fit · 3 tight · 0 will not fi", "Press it to open “Which trailers fit this load 3 fit · 3 tight · 0 will not fi”.", { why: "Knowing what a button does before you press it saves mistakes." }),
     ] },
   ] },
   { id: "l-setup", jobs: ["logi"], n: true, name: "Setup: trailers, locations, calendar", about: "Add or change a trailer, see every lot on the map, and the next seven days.", need: "Nothing.", done: "you can add a trailer and find a lot’s address.", keys: ["trailer","trailers","add a trailer","hauler","locations","map","calendar","setup"], ch: [
@@ -1817,12 +1817,12 @@ FT2_LOAD([
       ft2Step(fB(/^Add a plant/, "#app"), "Add a plant", "Opens a short form to add a new one.", { why: "Knowing what a button does before you press it saves mistakes." }),
     ] },
     { id: "t-l-setup-8", t: "Locations (2 of 2)", start() { ft2Reset(); go("lg-places"); }, steps: [
-      ft2Step(fB(/^ShedCor plant · Orangeburg, SC [\d,.]+ Magnolia/, "#app"), "ShedCor plant · Orangeburg, SC 3145 Magnolia St, Orangeburg,", "Press it to open “ShedCor plant · Orangeburg, SC 3145 Magnolia St, Orangeburg,”.", { why: "Knowing what a button does before you press it saves mistakes." }),
+      ft2Step(fB(/^ShedCor plant/, "#app"), "ShedCor plant · Orangeburg, SC 3145 Magnolia St, Orangeburg,", "Press it to open “ShedCor plant · Orangeburg, SC 3145 Magnolia St, Orangeburg,”.", { why: "Knowing what a button does before you press it saves mistakes." }),
       ft2Step(fL("#app", "Search this list"), "Search this list", "Type a word and only what matches stays. For practice, type “Avery”. The gray words show an example: “Search this list”.", { act: "type", value: "Avery", why: "Searching is faster than scrolling through every row.", see: "Only the matching rows stay on the screen.", after: ft2Clear(fL("#app", "Search this list")) }),
       ft2Step(fB(/^Tools/, "#app"), "Tools", "Opens Columns, Rows on a page and Export for this list.", { why: "It only changes how the list looks, never what is in it." }),
       ft2Step(fB(/^List/, "#app"), "List", "Shows this as a plain list of cards.", { why: "It only changes how the list looks, never what is in it." }),
       ft2Step(fB(/^Table/, "#app"), "Table", "Shows this list as rows and columns you can sort.", { why: "It only changes how the list looks, never what is in it." }),
-      ft2Step(fB(/^Orangeburg [\d,.]+ Magnolia St · [\d,.]+-[\d,.]+-[\d,.]+ a/, "#app"), "Orangeburg 3145 Magnolia St · 843-217-7972 about 0 mi Open t", "Press it to open “Orangeburg 3145 Magnolia St · 843-217-7972 about 0 mi Open t”.", { why: "Knowing what a button does before you press it saves mistakes." }),
+      ft2Step(fB(/^Orangeburg [\d,.]+ Magnolia St/, "#app"), "Orangeburg 3145 Magnolia St · 843-217-7972 about 0 mi Closed", "Press it to open “Orangeburg 3145 Magnolia St · 843-217-7972 about 0 mi Closed”.", { why: "Knowing what a button does before you press it saves mistakes." }),
     ] },
     { id: "t-l-setup-9", t: "The calendar (1 of 2)", start() { ft2Reset(); go("lg-cal"); }, steps: [
       ft2Step("#app h1", "The calendar", "The next seven days of loads.", { why: "Knowing what a part of the screen is for makes every button in it easier to guess." }),
@@ -1834,10 +1834,10 @@ FT2_LOAD([
     ] },
     { id: "t-l-setup-10", t: "The calendar (2 of 2)", start() { ft2Reset(); go("lg-cal"); }, steps: [
       ft2Step(fB(/^Later/, "#app"), "Later", "Press it to open “Later”.", { why: "Knowing what a button does before you press it saves mistakes." }),
-      ft2Step(fB(/^AB Trailer [\d,.]+ Graniteville → West Union On th/, "#app"), "AB Trailer 2 Graniteville → West Union On the road Left 5:59", "Press it to open “AB Trailer 2 Graniteville → West Union On the road Left 5:59”.", { why: "Knowing what a button does before you press it saves mistakes." }),
-      ft2Step(fB(/^[\d,.]+ lots closed/, "#app"), "2 lots closed", "A count. Press it to see only those rows.", { why: "The number tells you how much is waiting before you open it." }),
+      ft2Step(fB(/^AB Trailer [\d,.]+ Graniteville → West Union On th/, "#app"), "AB Trailer 2 Graniteville → West Union On the road Left 9:05", "Press it to open “AB Trailer 2 Graniteville → West Union On the road Left 9:05”.", { why: "Knowing what a button does before you press it saves mistakes." }),
       ft2Step(fB(/^Every lot closed/, "#app"), "Every lot closed", "Press it to open “Every lot closed”.", { why: "Knowing what a button does before you press it saves mistakes." }),
       ft2Step(fB(/^AC Hauler A Lexington → Mocksville Scheduled/, "#app"), "AC Hauler A Lexington → Mocksville Scheduled Leaves 7:00 AM ", "Press it to open “AC Hauler A Lexington → Mocksville Scheduled Leaves 7:00 AM ”.", { why: "Knowing what a button does before you press it saves mistakes." }),
+      ft2Step(fB(/^Move AC to another day/, "#app"), "Move AC to another day", "This does what it says: Move AC to another day. Press it only when you mean it.", { stop: true, why: "This one changes real work, so Firefly lights it and leaves it alone." }),
     ] },
   ] },
   { id: "l-service", jobs: ["logi"], n: true, name: "Service jobs, start to finish", about: "Add a repair, approve it, schedule it, and close it with a sign-off.", need: "The building’s order number or serial number.", done: "you can add a job with search-and-fill and open its details.", keys: ["service","service job","repair","cleanout","add a repair","job details","who pays","website request","service map"], ch: [
@@ -1920,9 +1920,9 @@ FT2_LOAD([
     { id: "t-d-day-driver-1", t: "Your day", start() { ft2Reset(); go("lg-drive"); }, steps: [
       ft2Step("#app h1", "Your day", "One driver’s day on a phone: the load, each stop in order, and one button at a time.", { why: "Knowing what a part of the screen is for makes every button in it easier to guess." }),
       ft2Step("#srq-askbtn", "Ask for a repair", "Opens a short form to tell Logistics a building needs fixing.", { why: "Knowing what a button does before you press it saves mistakes." }),
-      ft2Step(fB(/^Trailer [\d,.]+ · Dee Alvarez/, "#app"), "Trailer 2 · Dee Alvarez", "A tab. Press it to see only this group. A number beside it is how many are in the group.", { why: "Tabs split one long list into short ones, so you only read what you need." }),
+      ft2Step(fB(/^Trailer [\d,.]+/, "#app"), "Trailer 2 · Dee Alvarez", "A tab. Press it to see only this group. A number beside it is how many are in the group.", { why: "Tabs split one long list into short ones, so you only read what you need." }),
       ft2Step(fB(/^Trailer [\d,.]+ · Nia Foster/, "#app"), "Trailer 4 · Nia Foster", "A tab. Press it to see only this group. A number beside it is how many are in the group.", { why: "Tabs split one long list into short ones, so you only read what you need." }),
-      ft2Step(fB(/^Hauler A · Sample Hauling Co\./, "#app"), "Hauler A · Sample Hauling Co.", "A tab. Press it to see only this group. A number beside it is how many are in the group.", { why: "Tabs split one long list into short ones, so you only read what you need." }),
+      ft2Step(fB(/^Hauler A/, "#app"), "Hauler A · Sample Hauling Co.", "A tab. Press it to see only this group. A number beside it is how many are in the group.", { why: "Tabs split one long list into short ones, so you only read what you need." }),
       ft2Step(fB(/^Directions/, "#app"), "Directions", "Opens this address in a map.", { why: "Knowing what a button does before you press it saves mistakes." }),
       ft2Step(fB(/^Call/, "#app"), "Call", "Dials this phone number on a phone.", { why: "Knowing what a button does before you press it saves mistakes." }),
       ft2Step(fB(/^Arrived/, "#app"), "Arrived", "This does what it says: Arrived. Press it only when you mean it.", { stop: true, why: "This one changes real work, so Firefly lights it and leaves it alone." }),
@@ -1957,9 +1957,9 @@ FT2_LOAD([
     { id: "t-d-day-logi-1", t: "Your day", start() { ft2Reset(); go("lg-drive"); }, steps: [
       ft2Step("#app h1", "Your day", "One driver’s day on a phone: the load, each stop in order, and one button at a time.", { why: "Knowing what a part of the screen is for makes every button in it easier to guess." }),
       ft2Step("#srq-askbtn", "Ask for a repair", "Opens a short form to tell Logistics a building needs fixing.", { why: "Knowing what a button does before you press it saves mistakes." }),
-      ft2Step(fB(/^Trailer [\d,.]+ · Dee Alvarez/, "#app"), "Trailer 2 · Dee Alvarez", "A tab. Press it to see only this group. A number beside it is how many are in the group.", { why: "Tabs split one long list into short ones, so you only read what you need." }),
+      ft2Step(fB(/^Trailer [\d,.]+/, "#app"), "Trailer 2 · Dee Alvarez", "A tab. Press it to see only this group. A number beside it is how many are in the group.", { why: "Tabs split one long list into short ones, so you only read what you need." }),
       ft2Step(fB(/^Trailer [\d,.]+ · Nia Foster/, "#app"), "Trailer 4 · Nia Foster", "A tab. Press it to see only this group. A number beside it is how many are in the group.", { why: "Tabs split one long list into short ones, so you only read what you need." }),
-      ft2Step(fB(/^Hauler A · Sample Hauling Co\./, "#app"), "Hauler A · Sample Hauling Co.", "A tab. Press it to see only this group. A number beside it is how many are in the group.", { why: "Tabs split one long list into short ones, so you only read what you need." }),
+      ft2Step(fB(/^Hauler A/, "#app"), "Hauler A · Sample Hauling Co.", "A tab. Press it to see only this group. A number beside it is how many are in the group.", { why: "Tabs split one long list into short ones, so you only read what you need." }),
       ft2Step(fB(/^Directions/, "#app"), "Directions", "Opens this address in a map.", { why: "Knowing what a button does before you press it saves mistakes." }),
       ft2Step(fB(/^Call/, "#app"), "Call", "Dials this phone number on a phone.", { why: "Knowing what a button does before you press it saves mistakes." }),
       ft2Step(fB(/^Arrived/, "#app"), "Arrived", "This does what it says: Arrived. Press it only when you mean it.", { stop: true, why: "This one changes real work, so Firefly lights it and leaves it alone." }),

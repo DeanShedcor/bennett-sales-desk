@@ -6,7 +6,10 @@ const { chromium } = require('playwright');
 const spec = require('./spec.js');
 const URL = process.argv[2] || 'http://127.0.0.1:4420/', OUT = path.join(__dirname, '../../firefly-lessons2.js');
 const J = JSON.stringify;
-const step = (s) => { const o = s.o, p = []; for (const k of ['act', 'value', 'stop', 'why', 'see', 'basic', 'n', 'q', 'wide']) if (o[k] !== undefined && o[k] !== null && o[k] !== false) p.push(`${k}: ${J(o[k])}`); if (o.doRaw) p.push(`do: ${o.doRaw}`); if (o.after) p.push(`after: ${o.after}`); return `      ft2Step(${s.e}, ${J(s.t)}, ${J(s.x)}, { ${p.join(', ')} })`; };
+/* words must still be true next month: take month names and years out */
+const MONTH = /(January|February|March|April|May|June|July|August|September|October|November|December) \d{4}/g;
+const plain = (w) => String(w).replace(/\s[·—]\s(January|February|March|April|May|June|July|August|September|October|November|December) \d{4}/g, '').replace(MONTH, 'the month');
+const step = (s) => { s = { ...s, t: plain(s.t), x: plain(s.x) }; const o = s.o, p = []; for (const k of ['act', 'value', 'stop', 'why', 'see', 'basic', 'n', 'q', 'wide']) if (o[k] !== undefined && o[k] !== null && o[k] !== false) p.push(`${k}: ${J(o[k])}`); if (o.doRaw) p.push(`do: ${o.doRaw}`); if (o.after) p.push(`after: ${o.after}`); return `      ft2Step(${s.e}, ${J(s.t)}, ${J(s.x)}, { ${p.join(', ')} })`; };
 const emit = (tuts) => `/* firefly-lessons2.js: the words of every step-by-step tutorial. Made by tools/firefly-tutorials/build.js
    from spec.js. Do not edit by hand: change spec.js and build again. Fetched only when Lessons is opened. */
 FT2_LOAD([

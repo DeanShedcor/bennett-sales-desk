@@ -131,9 +131,9 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
   /* E. levels, Ask, and the job a tutorial runs in */
   const lv = await p.evaluate(() => ({ all: ft2Mine('office', 'new').length, fresh: ft2Mine('office', 'whatsnew').length, allNew: ft2Mine('office', 'whatsnew').every((t) => t.n), nw: ftSteps(ftLesson('t-o-order-2'), 'new', 'office').length, bs: ftSteps(ftLesson('t-o-order-2'), 'basics', 'office').length }));
   ok('“Just show me what is new” lists only the tutorials for December’s pieces', lv.fresh > 0 && lv.fresh < lv.all && lv.allNew, lv);
-  await p.evaluate(() => { ffAsk('how do I record a payment'); });
+  await p.evaluate(() => { ffAsk('how do I add a bill'); });
   const ask = await p.evaluate(() => ({ title: FF.answer?.title, html: document.getElementById('ff-root').innerText }));
-  ok('Ask finds a tutorial: “how do I record a payment”', /Payments|Review an order/.test(ask.title || '') && /Read the steps/.test(ask.html), ask.title);
+  ok('Ask finds a tutorial: “how do I add a bill”', /Company bills/.test(ask.title || '') && /Read the steps/.test(ask.html), ask.title);
   await p.close();
   p = await open('super');
   await p.evaluate(() => new Promise((r) => ft2Load(r)));

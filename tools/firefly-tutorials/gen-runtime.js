@@ -16,6 +16,9 @@ function gElExpr(el, scope) {
   }
   const t = ftTxt(el).slice(0, 44);
   if (!t) return null;
+  /* words before a date or a dash stay the same from day to day */
+  const cut = t.split(/\s[—·]\s/)[0];
+  if (cut.length >= 6 && cut !== t) { const rc = '^' + gRe(cut); if (fB(new RegExp(rc), scope)() === el) return `fB(/${rc}/, ${JSON.stringify(scope)})`; }
   const re = '^' + gRe(t);
   if (fB(new RegExp(re), scope)() === el) return `fB(/${re}/, ${JSON.stringify(scope)})`;
   return null;
@@ -61,7 +64,7 @@ function gAuto(el, scope, expr, o = {}) {
     if (/^\d+\s*x\s*\d+/i.test(lab)) return { e: expr, t: 'Price for ' + lab.replace(/\$/g, '').trim(), x: `The price for the ${lab.replace(/\$/g, '').trim()} size. Type a new price here to change it.`, o: { why: 'A price typed here goes into a draft first. Nothing changes for the lots until it is published.' } };
     return { e: expr, t: lab || 'A box to type in', x: `Type in this box${lab ? ': ' + lab : ''}.${eg}`, o: { why: gWhy(lab, 'text') } };
   }
-  const t = ftTxt(el).slice(0, 60);
+  const t = ftTxt(el).slice(0, 60).split(/\s—\s/)[0];
   if (G_DANGER.test(t)) { const w = FT_WORDS.find(([re]) => re.test(t)); return { e: expr, t, x: `${w ? w[1] : `This does what it says: ${t}.`} Press it only when you mean it.`, o: { stop: true, why: 'This one changes real work, so Firefly lights it and leaves it alone.' } }; }
   const w = G_WORDS.find(([re]) => re.test(t)) || FT_WORDS.find(([re]) => re.test(t));
   const kind = el.closest('.chiprow, .ops-tabs') ? 'A tab. Press it to see only this group. A number beside it is how many are in the group.' : el.closest('.topnav, .tabbar') ? `Opens the ${t} screen.` : el.matches('th') ? 'A column name. Press it to sort.' : `Press it to open “${t}”.`;
