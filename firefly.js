@@ -168,7 +168,7 @@ const FF_TOURS = [
   { id: 'qc-inspect', name: 'How Plant QC works', section: 'qc', about: 'What is waiting, how an inspection goes, and the dashboard.', keys: ['qc', 'inspect', 'quality', 'sign-off', 'sign off', 'rework'],
     answer: 'Plant QC lists the buildings waiting. Open one and answer each question Yes, No or N/A; a No needs a photo and goes to Rework. When nothing is left to fix, the final sign-off is done with initials.',
     start: () => go('qc'), steps: [
-      { sel: '.today', title: 'What is waiting', text: 'Buildings to check, in rework, and ready for final sign-off.' },
+      { sel: '#qs-tabs, .today', title: 'What is waiting', text: 'Buildings to check, in rework, and ready for final sign-off, each with a count.' },
       { sel: '.qc-floor', title: 'Buildings on the floor', text: 'Open one to inspect it. Each question is answered Yes, No or N/A, and a No needs a photo.' },
       { sel: ffNav('qc-report'), title: 'Open “Report”', text: 'The numbers behind the floor.', until: () => S.page === 'qc-report' },
       { sel: '#app .panel', title: 'The numbers', text: 'How many passed the first time, and which problems come up most.' },
