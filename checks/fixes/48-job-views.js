@@ -363,13 +363,14 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
     ok('16. List shows every building as a list', b.page === 'pr-list' && flat(b.seg) === 'Board|List*' && b.rows > 5, b);
     await shot(p, 'plant-building-list');
     await p.click('#smp-planttabs [data-smp-tab=qc]'); await w(p);
-    const c = await p.evaluate(() => ({ page: S.page, on: document.querySelector('#smp-planttabs .on').innerText, sub: [...document.querySelectorAll('#smp-qcsub button')].map((x) => x.dataset.smpTab), seg: !!document.querySelector('.smp-seg') }));
+    const c = await p.evaluate(() => ({ page: S.page, on: document.querySelector('#smp-planttabs .on').innerText, sub: [...document.querySelectorAll('#qs-tabs [data-qs-tab]')].map((x) => x.dataset.qsTab), seg: !!document.querySelector('.smp-seg') }));
     ok('16. Checking (QC) opens the buildings to check', c.page === 'qc' && c.on === 'Checking (QC)' && !c.seg, c);
-    ok('16. QC’s own pages are one press away: rework, sign-off, report, change orders', flat(c.sub) === 'qc|qc-rework|qc-signoff|qc-report|qc-changes', c.sub);
+    /* Since the shorter QC side (qc-simple.js): one row of tabs with counts. Report and Change orders sit under More. */
+    ok('16. QC’s own pages: rework and final sign-off are one press away; on hold, ready to ship, report and change orders are under More', flat(c.sub) === 'check|rework|sign|hold|ship|report|changes' && await p.locator('#smp-qcsub').count() === 0, c.sub);
     await shot(p, 'plant-checking-qc');
     const subs = [];
-    for (const k of ['qc-rework', 'qc-signoff', 'qc-report', 'qc-changes']) { await p.click(`#smp-qcsub [data-smp-tab=${k}]`); await w(p); subs.push(await p.evaluate(() => S.page + ':' + (document.querySelector('#smp-qcsub .on')?.dataset.smpTab || '') + ':' + !!document.getElementById('smp-plantbar'))); }
-    ok('16. each of them opens, with the two tabs still on top', flat(subs) === 'qc-rework:qc-rework:true|qc-signoff:qc-signoff:true|qc-report:qc-report:true|qc-changes:qc-changes:true', subs);
+    for (const k of ['rework', 'sign', 'report', 'changes']) { if (k === 'report' || k === 'changes') { await p.click('#qs-morebtn'); await w(p, 150); } await p.click(`#qs-tabs [data-qs-tab=${k}]`); await w(p); subs.push(await p.evaluate(() => S.page + ':' + (document.querySelector('#qs-tabs .on[data-qs-tab]')?.dataset.qsTab || '') + ':' + !!document.getElementById('smp-plantbar'))); }
+    ok('16. each of them opens, with the two tabs still on top', flat(subs) === 'qc-rework:rework:true|qc-signoff:sign:true|qc-report:report:true|qc-changes:changes:true', subs);
     await shot(p, 'plant-checking-change-orders');
     await p.click('#smp-planttabs [data-smp-tab=build]'); await w(p);
     ok('16. Building goes back to the view last used (the list)', (await state(p)).page === 'pr-list');

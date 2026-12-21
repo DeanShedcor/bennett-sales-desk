@@ -162,7 +162,7 @@ function ft2Load(then) {
   if (FT2.state === 'loading') return;
   FT2.state = 'loading';
   const s = document.createElement('script');
-  s.src = './firefly-lessons2.js?v=3';
+  s.src = './firefly-lessons2.js?v=4';
   s.onerror = () => { FT2.state = 'failed'; ffDraw(); };
   document.head.appendChild(s);
 }

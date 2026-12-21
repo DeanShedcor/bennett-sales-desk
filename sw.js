@@ -14,7 +14,7 @@ self.addEventListener('install', (event) => {
     await cache.put('./index.html', page.clone());
     const html = await page.text();
     const files = [...new Set([...html.matchAll(/(?:src|href)="(\.\/[^"#]+)"/g)].map((m) => m[1]))];
-    files.push('./firefly-lessons2.js?v=3'); /* Firefly's tutorials: fetched by the page only when Lessons is opened, kept here for offline */
+    files.push('./firefly-lessons2.js?v=4'); /* Firefly's tutorials: fetched by the page only when Lessons is opened, kept here for offline */
     await Promise.all(files.map((f) => cache.add(f).catch(() => {})));
     await self.skipWaiting();
   })());

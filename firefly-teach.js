@@ -291,12 +291,12 @@ const FT_LESSONS = [
     fs('#srq-askbtn', 'Ask for a repair', 'For a building that has left the plant and needs fixing.', { n: true }),
   ] },
   { id: 'p-qc', jobs: ['plant'], name: 'Checking a building', about: 'Quality control: inspect, rework and sign off.', keys: ['qc', 'quality', 'check', 'inspect', 'inspection', 'rework', 'sign-off', 'sign off', 'change orders'], page: 'qc', start: () => go('qc'), steps: [
-    fs(fAny('.today', '.ops-tiles'), 'Counts', 'How many are waiting, in rework, and passed today.'),
-    fs(fAny('.qc-floor', '#app .qc-card', '#app article'), 'Buildings to check', 'Each card is a building waiting for its check, oldest first.'),
-    fs(fAny(fB(/Check the next building|Inspect next/), '#app .primary'), 'Check the next one', 'Opens the checklist for the building that has waited longest.', { stop: true }),
-    fs(fAny(fB(/^Rework/, '#smp-qcsub'), fN('qc-rework')), 'Rework', 'Buildings that failed a check and went back to be fixed.', fPress),
-    fs(fAny(fB(/^Final sign-off/, '#smp-qcsub'), fN('qc-signoff')), 'Final sign-off', 'The last check before a building can ship.', fPress),
-    fs(fAny(fB(/^Change orders/, '#smp-qcsub'), fN('qc-changes')), 'Change orders', 'Changes the office approved. The plant says “got it” here.', fPress),
+    fs(fAny('#qs-tabs', '.today', '.ops-tiles'), 'One row of tabs', 'To check, Rework and Final sign-off, each with a count. More holds On hold, Ready to ship, the Report and Change orders.'),
+    fs(fAny('.qc-floor', '#app .qc-card', '#app article'), 'Buildings to check', 'Each row is a building waiting for its check. The one that has waited longest is first. Press the small picture to make it bigger.'),
+    fs(fAny(fB(/Check the next building|Inspect next/), '#app .primary'), 'Check the next one', 'Opens the questions for the building that has waited longest.', { stop: true }),
+    fs(fAny(fB(/^Rework/, '#qs-tabs'), fB(/^Rework/, '#smp-qcsub'), fN('qc-rework')), 'Rework', 'Buildings that failed a check and went back to be fixed.', fPress),
+    fs(fAny(fB(/sign-off/i, '#qs-tabs'), fB(/^Final sign-off/, '#smp-qcsub'), fN('qc-signoff')), 'Final sign-off', 'The last check before a building can ship.', fPress),
+    fs(fAny('#qs-morebtn', fB(/^Change orders/, '#smp-qcsub'), fN('qc-changes')), 'More', 'On hold, Ready to ship, the Report and Change orders are in here. Change orders are changes the office approved. The plant says “got it” there.'),
   ] },
 
   /* ---- Logistics ---- */

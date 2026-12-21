@@ -72,7 +72,7 @@ function qsLine(b) {
   const baseThumb = thumb;
   thumb = function (b, big) {
     const html = baseThumb(b, big);
-    return qsOn() ? html.replace(/aria-label="Open the 3D model for [^"]*"/, `aria-label="Make the picture of ${esc(qsShown(b.serial))} bigger" title="Tap to make the picture bigger"`) : html;
+    return qsOn() ? html.replace(/aria-label="Open the 3D model for [^"]*"/, `aria-label="Show a bigger picture of ${esc(qsShown(b.serial))}" title="Tap to make the picture bigger"`) : html;
   };
   /* The same row, for screens that list a building next to something else. */
   buildingLine = function (b) {
@@ -201,7 +201,7 @@ function qsPic(serial, style) {
 }
 function qsPicBtn(serial, style) {
   const b = serial && build(serial), like = b || qsStylePic(style), src = like?.model_image;
-  return `<button type="button" class="qc-thumb qs-mini" onclick="qsPic('${b ? b.serial : ''}','${esc(String(style || '')).replace(/'/g, '')}')" aria-label="Make the picture bigger" title="Tap to make the picture bigger">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : icon('lot', 22)}</button>`;
+  return `<button type="button" class="qc-thumb qs-mini" onclick="qsPic('${b ? b.serial : ''}','${esc(String(style || '')).replace(/'/g, '')}')" aria-label="Show a bigger picture" title="Tap to make the picture bigger">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : icon('lot', 22)}</button>`;
 }
 if (typeof tpFailRows === 'function') {
   tpFailRows = function () {
