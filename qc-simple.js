@@ -114,8 +114,8 @@ function qsTabs() {
   const tab = (k, name, n, fn) => `<button type="button" class="chipbtn${k === cur ? ' on' : ''}" data-qs-tab="${k}" aria-pressed="${k === cur}" onclick="${fn}">${name}${n != null ? ` <span class="ops-n">${n}</span>` : ''}</button>`;
   const inMore = { hold: 'On hold', ship: 'Ready to ship', report: 'Report', changes: 'Change orders' }[cur];
   const item = (k, name, n, fn) => `<button type="button" class="qs-moreitem${k === cur ? ' on' : ''}" data-qs-tab="${k}" role="menuitem" onclick="${fn}"><span>${name}</span>${n != null ? `<span class="ops-n">${n}</span>` : ''}</button>`;
-  return `${tab('check', 'To check', c.check, "qsShow('check')")}${tab('rework', 'Rework', c.rework, "QS.more=false;go('qc-rework')")}${tab('sign', '<span class="qs-long">Final sign-off</span><span class="qs-short">Sign-off</span>', c.sign, "QS.more=false;Q.signSerial=null;go('qc-signoff')")}
-    <span class="qs-morewrap"><button type="button" class="chipbtn${inMore ? ' on' : ''}" id="qs-morebtn" aria-haspopup="true" aria-expanded="${QS.more}" onclick="qsMore()">${inMore ? `More: ${inMore}` : 'More'} <span aria-hidden="true">▾</span></button>
+  return `${tab('check', 'To check', c.check, "qsShow('check')")}${tab('rework', 'Rework', c.rework, "QS.more=false;go('qc-rework')")}${tab('sign', 'Final sign-off', c.sign, "QS.more=false;Q.signSerial=null;go('qc-signoff')")}
+    <span class="qs-morewrap"><button type="button" class="chipbtn${inMore ? ' on' : ''}" id="qs-morebtn" aria-haspopup="true" aria-expanded="${QS.more}" onclick="qsMore()">${inMore ? `More: ${inMore}` : 'More'} <span class="qs-arrow" aria-hidden="true">▾</span></button>
     <span class="qs-morelist" id="qs-morelist" role="menu" ${QS.more ? '' : 'hidden'}>${item('hold', 'On hold', c.hold, "qsShow('hold')")}${item('ship', 'Ready to ship', c.ship, "qsShow('ship')")}${item('report', 'Report', null, "QS.more=false;go('qc-report')")}${item('changes', 'Change orders', null, "QS.more=false;go('qc-changes')")}</span></span>`;
 }
 function qsMore() {
@@ -346,7 +346,7 @@ function qsInspect(app) {
   while (stack.nextElementSibling) det.append(stack.nextElementSibling);
   const [line, tone] = qsLine(b), co = openChanges(b).length;
   head.classList.add('qs-hidden');
-  head.insertAdjacentHTML('afterend', `<div class="qs-hd" id="qs-hd">${thumb(b)}<div class="grow"><strong>${esc(qsShown(b.serial))}</strong><span>${esc(b.size)} ${esc(b.style)}</span><small class="qs-wait ${tone}">${esc(line)}</small>${co ? '<small class="qs-wait now">Change order open. See Building details.</small>' : ''}</div><button type="button" class="secondary small" id="qs-detbtn" aria-expanded="${QS.det}" aria-controls="qs-details" onclick="qsDetails()">${QS.det ? 'Hide details' : 'Building details'}</button></div>`);
+  head.insertAdjacentHTML('afterend', `<div class="qs-hd" id="qs-hd">${thumb(b)}<div class="grow"><strong>${esc(qsShown(b.serial))}</strong><span>${esc(b.size)} ${esc(b.style)}</span>${stack.querySelector('#qc-bar') ? '' : `<small class="qs-wait ${tone}">${esc(line)}</small>`}${co ? '<small><span class="pill amber">Change order open</span></small>' : ''}</div><button type="button" class="secondary small" id="qs-detbtn" aria-expanded="${QS.det}" aria-controls="qs-details" onclick="qsDetails()">${QS.det ? 'Hide details' : 'Building details'}</button></div>`);
   const lede = head.querySelector('.lede');
   if (lede) det.insertAdjacentHTML('afterbegin', `<p class="qs-order">${lede.innerHTML}</p>`);
   document.getElementById('qs-hd').after(det);

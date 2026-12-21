@@ -41,7 +41,7 @@
 .qs-hd { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
 .qs-hd .qc-thumb { width: 76px; }
 .qs-hd strong { display: block; font: 700 18px/1.2 var(--display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.qs-hd span { display: block; font-weight: 600; font-size: 14.5px; }
+.qs-hd .grow > span { display: block; font-weight: 600; font-size: 14.5px; }
 .qs-hd small { display: block; }
 .qs-hd > button.secondary { flex: none; }
 .qs-details { margin: 0 0 14px; padding: 12px; border: 1px dashed var(--line-strong); border-radius: var(--r); background: var(--surface-2); }
@@ -62,7 +62,7 @@
 .qs-dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 99px; background: var(--line-strong); }
 .qs-dot.done { background: var(--good); }
 .qs-dot.bad { background: var(--bad); }
-.qs-short, .qs-narrow { display: none; }
+.qs-narrow { display: none; }
 .qs-group .panelhead h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .qs-gno { font: 600 14px/1.2 var(--body); color: var(--muted); white-space: nowrap; }
 .qs-group .qc-rest { margin: 10px 0 2px; }
@@ -95,15 +95,18 @@
   .qs-hd > button.secondary { padding: 10px; }
   .qs-failtable .qs-wide { display: none; }
   .qs-morelist { right: auto; left: 0; }
-  .qs-intro, .qs-long { display: none; }
-  .qs-short { display: inline; }
+  .qs-intro { display: none; }
   .qs-narrow { display: block; margin-top: 3px; }
   .tp-tablewrap .tp-table.qs-failtable { table-layout: fixed; width: 100%; min-width: 0; }
   .tp-table.qs-failtable th, .tp-table.qs-failtable td { white-space: normal; padding-inline: 8px; }
   .qs-failtable th:first-child, .qs-failtable td:first-child { width: 80px; }
   .qs-failtable th:last-child, .qs-failtable td:last-child { width: 84px; }
   .qs-failtable td { overflow-wrap: anywhere; }
-  .qs-tabs { gap: 6px; }
-  .qs-tabs .chipbtn { padding-inline: 10px; font-size: 14px; white-space: nowrap; }
+  .qs-tabs { gap: 3px; }
+  .qs-tabs .chipbtn { padding-inline: 7px; gap: 2px; font-size: 14px; white-space: nowrap; }
+  .qs-tabs .chipbtn .ops-n { margin-left: 0; }
+  .qs-arrow { display: none; }
   .qs-stats { font-size: 14px; }
 }
+.qs-hd .grow { min-width: 0; }
+.qs-hd .pill { white-space: normal; }
