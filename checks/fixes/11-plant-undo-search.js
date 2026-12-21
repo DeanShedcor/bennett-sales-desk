@@ -115,6 +115,7 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
     ok('4 it can be moved to the QC check again afterwards', await p.evaluate(() => { OG.live = true; prMove('SAMPLE-810-1007', PR_QA); OG.live = false; return !!build('SAMPLE-810-1007'); }));
     // send back, from Plant QC
     await p.evaluate(() => openBuild('SAMPLE-1024-1011')); await w(p);
+    await p.click('#qs-detbtn'); await w(p, 150); /* since the shorter QC side, it sits behind "Building details" */
     ok('4 Plant QC offers it too', /Here by mistake\?/.test(await p.locator('#app').innerText()) && await p.locator('#app button:has-text("Send back to Roofing")').count() === 1);
     await p.click('#app button:has-text("Send back to Roofing")'); await w(p);
     await p.fill('#pg-why', 'Floor was never squared'); await p.click('.modal button:has-text("Send back to Roofing")'); await w(p);
@@ -185,8 +186,10 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
     const so = await p.locator('.qc-signrow .grow > strong').allInnerTexts();
     ok('7 Sign-off leads with the plant serial', so.length > 0 && so.every((h) => /^ORB-/.test(h.trim())), so);
     await p.evaluate(() => openBuild('SAMPLE-1012-1006')); await w(p);
-    ok('7 an inspection’s heading leads with the plant serial, order number second', /ORB-01864 · order SAMPLE-1012-1006/.test(await p.locator('#app').innerText()));
-    ok('7 the Report leads with the plant serial', await p.evaluate(() => { go('qc'); const t = document.querySelector('.tp-dash').innerText; return /ORB-\d{5}/.test(t) && !/^SAMPLE-/m.test(t); }));
+    ok('7 an inspection’s top line leads with the plant serial', /^ORB-01864$/.test((await p.locator('#qs-hd strong').innerText()).trim()));
+    await p.click('#qs-detbtn'); await w(p, 150);
+    ok('7 the order number comes second, under Building details', /ORB-01864 · order SAMPLE-1012-1006/.test(await p.locator('#qs-details').innerText()));
+    ok('7 the Report leads with the plant serial', await p.evaluate(() => { go('qc-report'); const t = document.querySelector('.tp-dash').innerText; return /ORB-\d{5}/.test(t) && !/^SAMPLE-/m.test(t); }));
     // one search
     await p.evaluate(() => go('qc')); await w(p);
     ok('8 the second "Look up a serial" box is gone from QC Buildings', await p.locator('.tp-lookup').count() === 0 && /serial number, order number or customer/.test(await p.getAttribute('#floor-search', 'placeholder')));
@@ -204,7 +207,7 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
     ok('8 a person limited to some lots still sees only their buildings while typing', await p.evaluate(() => { const u = AD.users.find((x) => x.status === 'active' && adLimited(x) && adAccess(x, 'qc') !== 'none'); if (!u) return 'no such sample person'; adView(u.id); Q.f.q = ''; const all = Q.builds.length, mine = Q.builds.filter(adSeesRec).length, shown = (floorList().match(/class="card qc-card"/g) || []).length; adView('u1'); return mine < all ? shown === mine : true; }));
     // yes to the rest
     await p.evaluate(() => { Q.f.q = ''; openBuild('SAMPLE-1220-1002'); }); await w(p);
-    const btn = p.locator('.qc-rest button').first(), label = await btn.innerText(), n = Number((/other (\d+)/.exec(label) || [])[1]);
+    const btn = p.locator('.qc-rest button').first(), label = await btn.innerText(), n = Number((/(?:other|all) (\d+)/.exec(label) || [])[1]);
     await btn.click(); await w(p);
     const m = await mtext(p);
     ok('10 "Yes to the other N" asks first and lists the items', new RegExp(`Pass the other ${n} items in this group\\?`).test(m) && /Only do this if you looked at every one/.test(m) && (await p.locator('.modal .pg-list li').count()) === n, m.slice(0, 200));
@@ -216,7 +219,7 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
     ok('10 saying yes marks them all Yes', await p.evaluate((n) => Object.values(draftOf(build('SAMPLE-1220-1002')).answers).filter((a) => a.r === 'pass').length === n, n) && await p.locator('#pg-undo').count() === 1);
     await p.click('#pg-undo button'); await w(p);
     ok('10 Undo within 10 seconds takes them back', await p.evaluate(() => !Object.values(draftOf(build('SAMPLE-1220-1002')).answers).some((a) => a.r) && !(draftOf(build('SAMPLE-1220-1002')).bulk || []).length) && /Taken back/.test(await said(p)));
-    ok('every new plant button is at least 48 px tall', await p.evaluate(() => { openBuild('SAMPLE-1220-1002'); const one = document.querySelector('#app .pg-btn'); pgBackAsk('SAMPLE-1220-1002'); const hs = [...document.querySelectorAll('.pg-btn')].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect().height); closeModal(); return !!one && hs.length >= 4 && hs.every((h) => h >= 48) ? true : JSON.stringify(hs); }) === true);
+    ok('every new plant button is at least 48 px tall', await p.evaluate(() => { openBuild('SAMPLE-1220-1002'); qsDetails(); const one = document.querySelector('#app .pg-btn'); pgBackAsk('SAMPLE-1220-1002'); const hs = [...document.querySelectorAll('.pg-btn')].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect().height); closeModal(); return !!one && hs.length >= 4 && hs.every((h) => h >= 48) ? true : JSON.stringify(hs); }) === true);
     await p.close();
   }
   console.log(`${pass} passed, ${fail} failed, errors ${errs.length}`, errs.slice(0, 3));

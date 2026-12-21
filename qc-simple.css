@@ -1,0 +1,109 @@
+/* qc-simple.css: the shorter Plant QC side. Goes with qc-simple.js. Loaded last. */
+.qs-hidden { display: none !important; }
+
+/* 3. One row of tabs, with a More menu. */
+.qs-tabs { align-items: center; }
+.qs-morewrap { position: relative; display: inline-flex; }
+.qs-morelist { position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; min-width: 220px; display: grid; gap: 2px; padding: 6px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-sm); box-shadow: var(--shadow); }
+.qs-morelist[hidden] { display: none; }
+.qs-moreitem { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 46px; padding: 8px 12px; border: 0; background: none; border-radius: 8px; font-weight: 600; font-size: 15px; text-align: left; color: var(--ink); }
+.qs-moreitem:hover, .qs-moreitem.on { background: var(--surface-2); }
+.qs-stats { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 14px; color: var(--muted); font-size: 14.5px; }
+.qs-stats strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* 5. Short rows with a small picture. */
+.cards.qc-floor.qs-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.qc-card.qs-row { flex-direction: row; align-items: center; gap: 14px; padding: 10px 14px; }
+.qc-card.qs-row .qc-thumb { width: 92px; }
+.qc-card.qs-row h3 { display: inline; margin: 0; font-size: 17px; overflow-wrap: anywhere; }
+.qc-card.qs-row .pg-order { display: inline; margin-left: 8px; color: var(--muted); font-weight: 500; font-size: 13px; }
+.qc-card.qs-row p { margin: 2px 0 0; }
+.qc-card.qs-row .qs-model { font-weight: 600; font-size: 14.5px; }
+.qc-card.qs-row .qs-model small { font-weight: 500; color: var(--muted); }
+.qc-card.qs-row .qs-waitrow { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.qc-card.qs-row .qs-waitrow .pill { font-size: 12px; padding: 1px 8px; }
+.qc-card.qs-row .qc-open { width: auto; min-width: 104px; margin: 0; flex: none; }
+.qs-wait { color: var(--muted); font-size: 14px; }
+.qs-wait.bad { color: var(--bad); font-weight: 600; }
+.qs-wait.good { color: var(--good); font-weight: 600; }
+.qs-wait.now { color: var(--ink); font-weight: 600; }
+.qc-bline small.qs-wait { display: block; }
+.qs-sub { margin-top: 18px; }
+
+/* 2. Failures on the Report screen, each with a picture. */
+.qc-thumb.qs-mini { width: 64px; }
+.qs-failtable td { vertical-align: middle; }
+.qs-failtable td small { color: var(--muted); }
+.qs-drow { display: flex; align-items: center; gap: 12px; }
+.qs-drow .qc-thumb { width: 72px; }
+
+/* 7. A building's own screen: a short top line and one "Building details" button. */
+.qs-hd { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.qs-hd .qc-thumb { width: 76px; }
+.qs-hd strong { display: block; font: 700 18px/1.2 var(--display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.qs-hd span { display: block; font-weight: 600; font-size: 14.5px; }
+.qs-hd small { display: block; }
+.qs-hd > button.secondary { flex: none; }
+.qs-details { margin: 0 0 14px; padding: 12px; border: 1px dashed var(--line-strong); border-radius: var(--r); background: var(--surface-2); }
+.qs-details[hidden] { display: none; }
+.qs-details > * + * { margin-top: 14px; }
+
+/* 8. One group at a time. */
+.qs-stack { margin-top: 0 !important; }
+.qs-prog { display: flex; align-items: center; gap: 4px; width: 100%; min-height: 44px; margin: 0 0 8px; padding: 0 2px; border: 0; background: none; cursor: pointer; }
+.qs-prog i { flex: 1; min-width: 0; height: 10px; border-radius: 99px; background: var(--line-strong); }
+.qs-prog i.done { background: var(--good); }
+.qs-prog i.bad { background: var(--bad); }
+.qs-prog i.cur { height: 16px; outline: 3px solid var(--amber); outline-offset: 1px; }
+.qs-prog span { flex: none; margin-left: 8px; font-weight: 600; font-size: 14px; color: var(--navy); text-decoration: underline; }
+.qs-prog:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
+.qs-jump button { justify-content: space-between; }
+.qs-jump button.on { border-color: var(--ink); border-width: 2px; }
+.qs-dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 99px; background: var(--line-strong); }
+.qs-dot.done { background: var(--good); }
+.qs-dot.bad { background: var(--bad); }
+.qs-short, .qs-narrow { display: none; }
+.qs-group .panelhead h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.qs-gno { font: 600 14px/1.2 var(--body); color: var(--muted); white-space: nowrap; }
+.qs-group .qc-rest { margin: 10px 0 2px; }
+.qs-group .qc-rest .secondary { width: 100%; min-height: 50px; }
+.qs-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.qs-nav button { min-height: 52px; }
+.qs-nav #qs-next { flex: 1; }
+.qs-last { margin-top: 12px; color: var(--muted); font-size: 14.5px; }
+
+/* 9. A shorter "No". */
+.qs-fail .pp-quick { margin: 0; }
+.qs-kinds { margin-top: 10px; }
+.qs-kinds[hidden], .qs-more[hidden] { display: none; }
+.qs-kinds small { display: block; margin-bottom: 6px; font-weight: 600; }
+.qs-fail .qc-photo { margin-top: 12px; }
+.qs-fail .qs-photobtn { width: 100%; min-height: 54px; justify-content: center; font-size: 16px; }
+.qs-addnote { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; min-height: 44px; font-weight: 600; }
+.qs-more { margin-top: 10px; }
+
+@media (max-width: 720px) {
+  .qc-card.qs-row { gap: 10px; padding: 8px 10px; }
+  .qc-card.qs-row .qc-thumb { width: 68px; }
+  .qc-card.qs-row h3 { font-size: 15.5px; }
+  .qc-card.qs-row .pg-order { display: none; }
+  .qc-card.qs-row .qs-model, .qs-wait { font-size: 13.5px; }
+  .qc-card.qs-row .qc-open { min-width: 78px; padding: 12px 10px; }
+  .qs-hd { padding: 8px 10px; gap: 10px; }
+  .qs-hd .qc-thumb { width: 60px; }
+  .qs-hd strong { font-size: 16px; }
+  .qs-hd > button.secondary { padding: 10px; }
+  .qs-failtable .qs-wide { display: none; }
+  .qs-morelist { right: auto; left: 0; }
+  .qs-intro, .qs-long { display: none; }
+  .qs-short { display: inline; }
+  .qs-narrow { display: block; margin-top: 3px; }
+  .tp-tablewrap .tp-table.qs-failtable { table-layout: fixed; width: 100%; min-width: 0; }
+  .tp-table.qs-failtable th, .tp-table.qs-failtable td { white-space: normal; padding-inline: 8px; }
+  .qs-failtable th:first-child, .qs-failtable td:first-child { width: 80px; }
+  .qs-failtable th:last-child, .qs-failtable td:last-child { width: 84px; }
+  .qs-failtable td { overflow-wrap: anywhere; }
+  .qs-tabs { gap: 6px; }
+  .qs-tabs .chipbtn { padding-inline: 10px; font-size: 14px; white-space: nowrap; }
+  .qs-stats { font-size: 14px; }
+}

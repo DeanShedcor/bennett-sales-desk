@@ -50,9 +50,12 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
     ok('1 building page on a phone: "Step 4 of 9 · Walls" with a bar, no sideways strip', /Step 4 of 9 · Walls/.test(s.bar || '') && s.barShown !== 'none' && s.strip === 'none', s);
     await shot(p, 'step-bar-phone');
     await p.evaluate(() => { opsSide('qc'); go('qc'); }); await w(p, 700);
-    const q = await p.evaluate(() => [...document.querySelectorAll('.qc-card')].slice(0, 12).map((c) => ({ t: c.querySelector('.pp-step')?.innerText, strip: getComputedStyle(c.querySelector('.chev')).display })));
-    ok('1 QC cards on a phone: "N of 5 groups checked" with a bar', q.length > 5 && q.every((x) => /of 5 groups checked|Signed off/.test(x.t || '') && x.strip === 'none'), q.slice(0, 3));
-    ok('1 a QC card with a failure says how many groups failed', q.some((x) => /· \d failed/.test(x.t || '')), q.map((x) => x.t));
+    /* Since the shorter QC side (qc-simple.js): a short row with one plain line, and no strip of steps. */
+    const q = await p.evaluate(() => [...document.querySelectorAll('.qc-card')].slice(0, 12).map((c) => ({ t: c.querySelector('.qs-wait')?.innerText, strip: !!c.querySelector('.chev'), h: Math.round(c.getBoundingClientRect().height) })));
+    ok('1 QC rows on a phone: one plain line each, no strip of steps, under 150 px tall', q.length > 5 && q.every((x) => /Waiting \d+ days?|Came in today|Check started · \d+ of \d+ answered/.test(x.t || '') && !x.strip && x.h < 150), q.filter((x) => !(x.h < 150) || x.strip || !x.t));
+    await p.evaluate(() => go('qc-rework')); await w(p, 500);
+    const rwk = await p.evaluate(() => [...document.querySelectorAll('.qs-row .qs-wait')].map((x) => x.innerText));
+    ok('1 a building in rework says how many things are left to fix', rwk.some((x) => /In rework .* · .*\d to fix/.test(x)), rwk);
     await p.close();
     const d = await open();
     await d.evaluate(() => { opsSide('prod'); go('prod'); }); await w(d, 600);
@@ -65,9 +68,9 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
     const p = await open('phone');
     await p.evaluate(() => { opsSide('qc'); go('qc'); const x = Q.builds.find((y) => qcStatus(y) === 'Ready for QA'); openBuild(x.serial); }); await w(p, 700);
     const id = await p.evaluate(() => { const b = build(Q.serial); const i = itemsFor(b).find((x) => /square/i.test(x.text || askText(b, x))) || itemsFor(b)[0]; answer(i.id, 'fail'); return i.id; }); await w(p, 500);
-    const f = await p.evaluate((id) => { const row = document.getElementById('row-' + id); return { q: row.querySelector('p').innerText, types: [...row.querySelectorAll('.qc-fail > .chiprow .chipbtn')].map((x) => x.textContent), sev: [...row.querySelectorAll('.tp-sev .chipbtn')].map((x) => x.textContent), quick: [...row.querySelectorAll('.pp-quick .chipbtn')].map((x) => x.textContent), miss: row.querySelector('.qc-missing').textContent }; }, id);
+    const f = await p.evaluate((id) => { const row = document.getElementById('row-' + id); return { q: row.querySelector('p').innerText, types: [...row.querySelectorAll('.qs-kinds .chipbtn')].map((x) => x.textContent), sev: [...row.querySelectorAll('.tp-sev .chipbtn')].map((x) => x.textContent), quick: [...row.querySelectorAll('.pp-quick .chipbtn')].map((x) => x.textContent), miss: row.querySelector('.qc-missing').textContent }; }, id);
     ok('2 a floor question offers only the problem types that fit (no Electrical, no Silicone)', f.types.length >= 3 && f.types.length <= 7 && !f.types.includes('Electrical') && !f.types.includes('Silicone missing') && !f.types.includes('Paperwork or serial'), f);
-    ok('2 three or four one-tap notes for the question', f.quick.length >= 3 && f.quick.length <= 4, f.quick);
+    ok('2 three or four one-tap reasons for the question, then "Something else"', f.quick.length >= 4 && f.quick.length <= 5 && f.quick[f.quick.length - 1] === 'Something else', f.quick);
     ok('2 fewer "how bad" chips', f.sev.length === 3, f.sev);
     ok('2 before a tap, a note is still needed', /a note/.test(f.miss), f.miss);
     await p.evaluate((id) => document.querySelector(`#row-${id} .pp-quick .chipbtn`).click(), id); await w(p, 400);
@@ -76,7 +79,7 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
     await p.evaluate((id) => document.getElementById('row-' + id).scrollIntoView({ block: 'start' }), id); await p.evaluate(() => scrollBy(0, -70));
     await shot(p, 'fail-phone');
     const elec = await p.evaluate(() => { const b = build(Q.serial); const i = itemsFor(b).find((x) => /electric|outlet|light/i.test(askText(b, x))); if (!i) return null; answer(i.id, 'fail'); return i.id; }); await w(p, 400);
-    if (elec) ok('2 an electrical question does offer Electrical', await p.evaluate((id) => [...document.querySelectorAll(`#row-${id} .qc-fail > .chiprow .chipbtn`)].some((x) => x.textContent === 'Electrical'), elec));
+    if (elec) ok('2 an electrical question does offer Electrical', await p.evaluate((id) => [...document.querySelectorAll(`#row-${id} .qs-kinds .chipbtn`)].some((x) => x.textContent === 'Electrical'), elec));
     /* who fixed it */
     await p.evaluate(() => go('qc-rework')); await w(p, 600);
     await p.locator('button:has-text("Mark as fixed")').first().click(); await w(p, 400);
@@ -138,7 +141,7 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
     for (const [label, re] of [['Final QA', /Final QA/], ['Ready for QA', /Ready for QA/], ['In QA', /\bIn QA\b/], ['a bare QA', /\bQA\b/], ['Needs sign-off', /Needs sign-off/], ['final certification', /final certification/i], ['final QC', /final QC/i],
       ['Kanban', /Kanban/i], ['(free letter)', /free letter/], ['Ops assigns', /Ops assigns/], ['build pipeline', /build pipeline/i], ['Insufficient', /Insufficient/], ['Status in Turbo Assist', /Status in Turbo Assist/], ['ShedSuite', /ShedSuite/], ['Sold in this tab', /Sold in this tab/], ['pay trigger', /pay.trigger/i], ['STRUCTURAL', /STRUCTURAL/], ['transition note', /transition note/i], ['recipe materials', /recipe materials/], ['code words', /order_received|seq \d\d|phase:/]])
       ok(`5/6 no screen says "${label}"`, !hits(re).length, hits(re).slice(0, 4));
-    ok('5 the plant screens say "QC check" and "Final sign-off"', /QC check/.test(seen.board) && /QC check/.test(seen.qc) && /final sign-off/i.test(seen.qc) && /Final sign-off/.test(seen.signoff), seen.signoff.slice(0, 200));
+    ok('5 the plant screens say "QC check" and "Final sign-off"', /QC check/.test(seen.board) && /To check/.test(seen.qc) && /final sign-off/i.test(seen.qc) && /Final sign-off/.test(seen.signoff), seen.signoff.slice(0, 200));
     ok('5 the QC tab is still called Plant QC', /Plant QC/.test(seen.board));
     ok('6 the board says when materials are counted, in plain words', /Materials are counted as used when a building gets its final sign-off/.test(seen.board));
     ok('6 step settings: "Pay the crew at this step" and a building count, no code', /Pay the crew at this step/.test(seen.steps) && /buildings? here now/.test(seen.steps) && /First step/.test(seen.steps), seen.steps.slice(0, 400));
@@ -211,10 +214,11 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log((c ? 'ok   ' : 'FAIL 
     ok('10 a search with no match shows one "Nothing found" line', /Nothing found/.test(none.t) && none.cols === 0 && !/Empty/.test(none.t), none);
     await p.evaluate(() => { PR.q = ''; opsSide('qc'); go('qc-report'); }); await w(p, 600);
     const rep = await app(p);
-    ok('10 the QC report keeps only the numbers', /Buildings inspected/.test(rep) && !/Work waiting|QC settings|Failure photos required/.test(rep) && /on the Buildings screen now/.test(rep), rep.slice(0, 400));
+    /* Since the shorter QC side: the failures and the open reports are on the Report screen; the QC rules stay on Buildings. */
+    ok('10 the QC report has the numbers, the failures and the open reports, not the rules', /Buildings inspected/.test(rep) && /Failures and open reports/.test(rep) && /Open reports/.test(rep) && !/Work waiting|QC settings|Failure photos required|on the Buildings screen now/.test(rep), rep.slice(0, 400));
     await p.evaluate(() => go('qc')); await w(p, 600);
     const home = await app(p);
-    ok('10 the work list and the QC rules are on Buildings', /Work waiting/.test(home) && /QC rules/.test(home), home.slice(-600));
+    ok('10 Buildings has the QC rules and no second work list', !/Work waiting|Waiting on the QC check|Failures/.test(home) && /QC rules/.test(home), home.slice(-600));
     await p.evaluate(() => { document.querySelector('.pp-rules').open = true; }); await w(p, 200);
     ok('10 the QC rules still switch, with the Settings check', await p.locator('.pp-rules input[type=checkbox]').count() === 3);
     await p.close();
